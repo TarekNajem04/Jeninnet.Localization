@@ -8,7 +8,7 @@ dashboards, alerts, and suppressions.
 
 ### Generator: `Jeninnet.Localization.Generators.Keys`
 
-All six are build errors with a file and line where the input supplies one. There is no silent skip.
+All nine are build errors with a file and line where the input supplies one. There is no silent skip.
 
 | ID | Meaning | Fix |
 |---|---|---|
@@ -18,6 +18,9 @@ All six are build errors with a file and line where the input supplies one. Ther
 | `JLNKEY004` | Two distinct keys sanitize to the same C# identifier. | Rename one key or change the boundary that causes the collision. |
 | `JLNKEY005` | A key contains no identifier characters. | Rename the key to include a letter, digit, or underscore. |
 | `JLNKEY006` | The configured namespace is not a legal dotted C# identifier. | Correct `LocalizationKeysNamespace` or remove the override. |
+| `JLNKEY007` | The catalog is not a well-formed ResX document. | Correct the ResX XML or the `data`/`resheader` shape. |
+| `JLNKEY008` | The catalog is not a well-formed PO document. | Correct the PO syntax, header, or entry structure. |
+| `JLNKEY009` | The catalog is not a supported XLIFF 2.0 document. | Correct the XLIFF namespace, version, or unit structure. |
 
 ### Analyzer: `Jeninnet.Localization.Analyzers.Localizability`
 
