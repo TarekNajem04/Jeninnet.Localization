@@ -97,7 +97,8 @@ provisioning, or application authorization.
 - **Governed mutations require authorization and cooperation.** The store serializes mutations per
   instance; cross-process writers are not coordinated by that in-process gate. Add database
   constraints or serialize writers externally. Administration also requires the host to authorize
-  callers; the library does not provide an authorization policy.
+  callers; the library does not provide an authorization policy. See
+  [Store administration authorization](../04-operations/02-security.md) for a fail-closed recipe.
 - **History is audit evidence, not a backup.** The audit/history records and hash chain detect
   tampering and reproduce versions; they do not replace database backups or access control. See
   [Audit and history](../02-guides/07-audit-and-history.md).

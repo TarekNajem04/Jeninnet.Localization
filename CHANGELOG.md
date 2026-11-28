@@ -45,6 +45,8 @@ history remains below for traceability.
 - Stable release notes (EN/AR), GitHub release notes, migration guide, known-limitations,
   compatibility, support, and security pages now describe the `1.0.0` contract, the raw-CRUD
   removal, the supported TFMs, and the post-release support/patch policy.
+- Security and known-limitations pages add a fail-closed ASP.NET Core authorization recipe for the
+  governed store, backed by the `Jeninnet.Localization.Sample.AdminAuthorization` self-test.
 - Package validation evidence records 44 packages and 42 symbol packages, 11/11 consumer tests per
   TFM from a clean feed, and console, ASP.NET Core, and platform smoke coverage. Post-publication
   follow-up: set `PackageValidationBaselineVersion` to `1.0.0` for every package.

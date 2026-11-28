@@ -138,6 +138,88 @@
 - سجّل قرارات التفويض وتعديلات الإدارة، لكن لا تسجّل قيم القوالب من حدث التدقيق أبداً ما لم يكن
   مخزن السجلات معتمداً لمحتوى الكتالوج.
 
+### وصفة الفشل المغلق
+
+الشكل الأكثر أماناً هو سياسة ترفض افتراضياً: اشترط أصلاً مصادقاً عليه بدور المسؤول لكل نقطة
+نهاية، ثم استثنِ نقاط النهاية العامة صراحةً بـ <code dir="ltr">AllowAnonymous()</code>. وهكذا لا
+تصبح نقطة نهاية جديدة عامة لأن أحدهم نسي سمة التفويض.
+
+```csharp
+using System.Security.Claims;
+using Jeninnet.Localization.Abstractions.Store;
+using Microsoft.AspNetCore.Authorization;
+
+const string AdminPolicy = "CatalogAdmin";
+const string AdminRole = "catalog-admin";
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(AdminPolicy, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AdminRole))
+    // Endpoints without explicit authorization metadata still require the admin role.
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .RequireRole(AdminRole)
+        .Build());
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+var admin = app.MapGroup("/admin/catalogs").RequireAuthorization(AdminPolicy);
+
+admin.MapPut("/{resourceSet}/{culture}/{key}", async (
+    string resourceSet,
+    string culture,
+    string key,
+    EntryRequest request,
+    ClaimsPrincipal user,
+    ILocalizationStore store,
+    CancellationToken cancellationToken) => {
+    // The audit actor is the authenticated principal, never a client-supplied value.
+    var actor = user.Identity?.Name;
+    if (string.IsNullOrWhiteSpace(actor)) {
+        return Results.Forbid();
+    }
+
+    var result = await store.RequireAdmin().CreateEntryAsync(
+        resourceSet,
+        culture,
+        key,
+        request.Value,
+        new ResourceAdminOptions { Actor = actor },
+        cancellationToken);
+
+    return result.Conflict is null
+        ? Results.NoContent()
+        : Results.Conflict(result.Conflict);
+});
+```
+
+<code dir="ltr">EntryRequest</code> هو كائن نقل الطلب لقيمة الإدخال؛ تعرّفه العينة كسجل بخاصية
+واحدة.
+
+وثمة تفصيلان يجعلان الوصفة مغلقة عند الفشل:
+
+- تغطي السياسة الاحتياطية نقاط النهاية التي لا تحمل بيانات تفويض صريحة. فنقطة نهاية بلا
+  <code dir="ltr">RequireAuthorization</code> تعيد 401 للزائر و403 للمصادَق عليه الذي يفتقد الدور؛
+  ولا تتجاوزها إلا <code dir="ltr">AllowAnonymous()</code>.
+- تُقرأ <code dir="ltr">Actor</code> من <code dir="ltr">ClaimsPrincipal</code>، لا من جسم الطلب
+  ولا من ترويسة. فيعكس وسم التدقيق المستدعي المصادَق، ويُرفض غياب الأصل قبل نداء المخزن.
+
+ويبقى <code dir="ltr">RequireAdmin()</code> لازماً. فالتفويض يقرر هل يصل المستدعي إلى نقطة النهاية،
+بينما يقرر <code dir="ltr">RequireAdmin()</code> هل تدعم نسخة المخزن الكتابة. فمخزن للقراءة فقط يرمي
+<code dir="ltr">StoreReadOnlyException</code> حتى عندما يكون المستدعي مسؤولاً.
+
+تغطي الوصفة حد التطبيق. وهي لا تنسّق الكتابات في عمليات أخرى؛ فالمخزن يسلسل التعديلات لكل نسخة
+فقط. راجع [الأداء](03-performance.md) لإرشاد الكتابة خارج العملية.
+
+[عينة تفويض الإدارة](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/samples/Jeninnet.Localization.Sample.AdminAuthorization/README.md)
+مضيف ASP.NET Core قابل للتشغيل بمخطط مصادقة تجريبي عبر الترويسات. ويبدأ وضع
+<code dir="ltr">--self-test</code> المضيف على منفذ حلقة محلية ويثبت أن الزائر يحصل على 401، وأن
+المصادَق عليه غير المسؤول يحصل على 403، وأن نقطة نهاية بلا بيانات تفويض صريحة تبقى 401، وأن
+النداءات المرفوضة تترك الكتالوج دون تغيير، وأن النداء الناجح يسجل المستدعي المصادَق كفاعل في
+التدقيق.
+
 تُعالج حقن SQL عند حد المزوّد. فاستعلامات رسائل قواعد البيانات تمرّر
 <code dir="ltr">MessageKey</code> و<code dir="ltr">Culture</code> كوسائط؛ وتُهرَّب المعرّفات حسب
 المورّد ويُتحقق من اسم الجدول عبر

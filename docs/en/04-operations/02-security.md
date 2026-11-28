@@ -141,6 +141,89 @@ Practical rules:
 - Log authorization decisions and admin mutations, but never log template values from the audit
   event unless the log store is approved for catalog content.
 
+### Fail-closed recipe
+
+The safest shape is a deny-by-default policy: require an authenticated principal with the
+administrator role for every endpoint, then opt public endpoints out explicitly with
+`AllowAnonymous()`. A new endpoint then cannot become public because someone forgot an attribute.
+
+```csharp
+using System.Security.Claims;
+using Jeninnet.Localization.Abstractions.Store;
+using Microsoft.AspNetCore.Authorization;
+
+const string AdminPolicy = "CatalogAdmin";
+const string AdminRole = "catalog-admin";
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(AdminPolicy, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AdminRole))
+    // Endpoints without explicit authorization metadata still require the admin role.
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .RequireRole(AdminRole)
+        .Build());
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+var admin = app.MapGroup("/admin/catalogs").RequireAuthorization(AdminPolicy);
+
+admin.MapPut("/{resourceSet}/{culture}/{key}", async (
+    string resourceSet,
+    string culture,
+    string key,
+    EntryRequest request,
+    ClaimsPrincipal user,
+    ILocalizationStore store,
+    CancellationToken cancellationToken) => {
+    // The audit actor is the authenticated principal, never a client-supplied value.
+    var actor = user.Identity?.Name;
+    if (string.IsNullOrWhiteSpace(actor)) {
+        return Results.Forbid();
+    }
+
+    var result = await store.RequireAdmin().CreateEntryAsync(
+        resourceSet,
+        culture,
+        key,
+        request.Value,
+        new ResourceAdminOptions { Actor = actor },
+        cancellationToken);
+
+    return result.Conflict is null
+        ? Results.NoContent()
+        : Results.Conflict(result.Conflict);
+});
+```
+
+`EntryRequest` is the request DTO for the value; the sample defines it as a one-property record.
+
+Two details make the recipe fail closed:
+
+- The fallback policy covers endpoints that carry no explicit authorization metadata. A handler
+  mapped without `RequireAuthorization` still returns 401 for an anonymous caller and 403 for an
+  authenticated caller without the role; only `AllowAnonymous()` opts out.
+- `Actor` is read from `ClaimsPrincipal`, not from the request body or a header. The audit label
+  therefore reflects the authenticated caller, and a missing principal is rejected before the
+  store is called.
+
+`RequireAdmin()` remains necessary. Authorization decides whether the caller may reach the
+endpoint; `RequireAdmin()` decides whether the store instance supports writes. A read-only store
+throws `StoreReadOnlyException` even when the caller is an administrator.
+
+The recipe covers the application boundary. It does not coordinate writers in other processes;
+the store serializes mutations per instance only. See [Performance](03-performance.md) for the
+cross-process writer guidance.
+
+The [admin authorization sample](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/samples/Jeninnet.Localization.Sample.AdminAuthorization/README.md)
+is a runnable ASP.NET Core host with a sample-only header authentication scheme. Its `--self-test`
+mode starts the host on a loopback port and proves that an anonymous caller receives 401, an
+authenticated non-administrator receives 403, an endpoint without explicit authorization metadata
+still receives 401, denied calls leave the catalog unchanged, and the successful call records the
+authenticated principal as the audit actor.
+
 SQL injection is addressed at the provider boundary. Database message queries parameterize
 `MessageKey` and `Culture`; identifiers are escaped per vendor and the table name is validated by
 `DatabaseLocalizationOptions.TableName`
