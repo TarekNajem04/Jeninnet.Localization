@@ -123,9 +123,9 @@ ORDER BY name;
 
 ولا يعرّف النموذج أيضاً فهرساً فريداً على
 <code dir="ltr">(ResourceSet, Culture, Name)</code>. ويتحقق مسار الإدارة المحكوم من وجود صف داخل
-العملية، لكن CRUD (Create, Read, Update, Delete) الخام لمجموعة الموارد والكتّاب المتزامنين غير محميين بقيد قاعدة بيانات. وإذا
-كانت الفرادة التي تفرضها قاعدة البيانات مهمة، فعلى المستهلك توفير شكل العمود القابل للفهرسة نفسه
-والقيد. راجع [القيود المعروفة](../03-reference/10-known-limitations.md) وملاحظات التزامن في
+العملية، لكن الكتّاب المتزامنين غير محميين بقيد قاعدة بيانات. وإذا كانت الفرادة التي تفرضها قاعدة
+البيانات مهمة، فعلى المستهلك توفير شكل العمود القابل للفهرسة نفسه والقيد. راجع
+[القيود المعروفة](../03-reference/10-known-limitations.md) وملاحظات التزامن في
 [README حزمة EF Core](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Database.EntityFrameworkCore/README.md).
 
 ### AuditRecords

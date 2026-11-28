@@ -108,9 +108,9 @@ The catalog version counter could not be advanced because another writer is muta
 concurrently. Retry the mutation.
 ```
 
-Retry the whole mutation, add database constraints or serialize writers externally, and keep raw
-`ILocalizationResourceSet` CRUD (Create, Read, Update, Delete) out of the governed path. Raw CRUD is not versioned, not audited,
-and not gated. If a trail looks incomplete, check whether a tool used raw CRUD.
+Retry the whole mutation, add database constraints or serialize writers externally, and keep every
+write on `IResourceAdminStore`. The resource-set view is read-only; a write that reaches the database
+outside the governed contract is not versioned, not audited, and not gated.
 
 ## Database connectivity
 

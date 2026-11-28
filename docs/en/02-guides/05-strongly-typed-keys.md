@@ -146,6 +146,9 @@ Malformed content never produces a silent skip or a partial class.
 | `JLNKEY004` | Two distinct keys sanitize to the same C# identifier. |
 | `JLNKEY005` | A key contains no identifier characters. |
 | `JLNKEY006` | The configured namespace is not a legal dotted C# identifier. |
+| `JLNKEY007` | The catalog is not a well-formed ResX document. |
+| `JLNKEY008` | The catalog is not a well-formed PO document. |
+| `JLNKEY009` | The catalog is not a supported XLIFF 2.0 document. |
 
 Treat these as catalog validation. A red build means the canonical key set is ambiguous or
 malformed, which is preferable to discovering it at runtime.

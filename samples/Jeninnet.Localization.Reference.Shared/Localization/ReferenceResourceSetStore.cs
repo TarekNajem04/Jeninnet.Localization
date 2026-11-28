@@ -20,8 +20,6 @@ public sealed class ReferenceResourceSetStore : ILocalizationStore {
     /// </summary>
     public const string DEFAULT_RESOURCE_SET = "Jeninnet.Localization.Reference";
 
-    private const string NOT_SUPPORTED_MESSAGE = "ReferenceResourceSet is immutable and does not support CRUD operations.";
-
     /// <inheritdoc/>
     public Task<ILocalizationResourceSet?> GetResourceSetAsync(string resourceSet, string culture, CancellationToken cancellationToken = default) => ResolveAsync(resourceSet, culture, cancellationToken);
 
@@ -194,29 +192,5 @@ public sealed class ReferenceResourceSetStore : ILocalizationStore {
             entry = null;
             return false;
         }
-
-        /// <inheritdoc/>
-        public Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-        /// <inheritdoc/>
-        public Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-        /// <inheritdoc/>
-        public Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-        /// <inheritdoc/>
-        public Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-        /// <inheritdoc/>
-        public Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-        /// <inheritdoc/>
-        public Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
     }
 }

@@ -16,12 +16,22 @@
 - [حزم NuGet](https://www.nuget.org/packages/Jeninnet.Localization.Core)
 - [دليل الترحيل](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/MIGRATION.md)
 
+## 1.0.0 — الإصدار المستقر القادم
+
+<code dir="ltr">1.0.0</code> هو أول عقد مستقر. يحذف أعضاء الكتابة الخام الستة من
+<code dir="ltr">ILocalizationResourceSet</code> (<code dir="ltr">Add</code>/
+<code dir="ltr">Update</code>/<code dir="ltr">Delete</code>، بإدخال واحد وقابل للتعداد). وعقد
+مجموعة الموارد للقراءة فقط؛ وتمر كل كتابة عبر <code dir="ltr">IResourceAdminStore</code> مع
+التحقق والإبلاغ عن التعارضات والتدقيق والتاريخ. حدّث البذر والاختبارات وكود الإدارة قبل الترقية.
+ويحتوي السطح المستقر على **صفر** أعضاء <code dir="ltr">[Obsolete]</code> عامة.
+
 ## 1.0.0-preview.3 — مرشّح التثبيت
 
 لا يضيف هذا الإصدار واجهة عامة جديدة. بل يجمّد السطح ويزيل مخاطر الإصدار قبل <code dir="ltr">1.0.0</code>.
 
-- **تجميد الواجهة.** خطوط الأساس الأربعة والأربعون متطابقة في المحتوى مع الشجرة الحالية؛ وأعضاء
-  <code dir="ltr">[Obsolete]</code> الستة المتعمدة للـ CRUD الخام لم تتغيّر. ولا يُقرّ
+- **تجميد الواجهة.** كانت خطوط الأساس الأربعة والأربعون متطابقة في المحتوى مع شجرة
+  <code dir="ltr">preview.3</code>؛ وكانت أعضاء <code dir="ltr">[Obsolete]</code> الستة المتعمدة
+  للـ CRUD الخام موجودة حينها. ويحذفها <code dir="ltr">1.0.0</code>؛ راجع القسم أعلاه. ولم يُقرّ
   <code dir="ltr">api-compat</code> إلا بإعادة التسمية المسجّلة أدناه.
 - **بوابات المحللات والجودة.** حُلّت 21 رسالة IDE على مستوى info، وسجل رسائل المحللات صفر،
   ويفرض CI الآن تشخيصات النمط والمحللات على مستوى info. وبوابة Sonar خضراء وبتكرار جديد 0%.

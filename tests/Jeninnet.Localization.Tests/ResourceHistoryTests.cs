@@ -7,8 +7,6 @@
 
 namespace Jeninnet.Localization.Tests;
 
-#pragma warning disable CS0618 // These tests seed store content through the retained raw-CRUD path by design; administered edits are covered by the ResourceAdmin tests.
-
 /// <summary>
 /// Persisted audit trail and versioned resource sets on the EF/SQLite store:
 /// trail completeness and ordering, monotonic batch versions, replay-faithful
@@ -335,24 +333,6 @@ public sealed class ResourceHistoryTests {
         conflict.Applied.Should().BeFalse();
         (await fixture.Store.GetCurrentVersionAsync(Cancellation)).Should().Be(1, "only the applied batch advanced the version");
         (await fixture.Store.GetHistoryAsync(cancellationToken: Cancellation)).Should().HaveCount(1, "dry-runs and conflicts leave no trail");
-    }
-
-    /// <summary>
-    /// Verifies that raw resource set crud is not is versioned.
-    /// </summary>
-    [TestMethod]
-    public async Task RawResourceSetCrud_IsNotVersionedAsync() {
-        await using var fixture = new SqliteHistoryFixture();
-        await fixture.Admin.CreateEntryAsync("SetA", "en-US", "A", "A1", Options(), Cancellation);
-
-        var resourceSet = (await fixture.Store.GetResourceSetAsync("SetA", "en-US", Cancellation))!;
-        await resourceSet.AddAsync(new LocalizedStringEntry(Guid.NewGuid(), "SetA", "en-US", "Raw", "Raw-Value"), Cancellation);
-
-        (await fixture.Store.GetStringAsync("SetA", "en-US", "Raw", Cancellation)).Value.Should().Be("Raw-Value");
-        (await fixture.Store.GetCurrentVersionAsync(Cancellation)).Should().Be(1, "raw lifecycle writes are outside the governed accountability model");
-        (await fixture.Store.GetHistoryAsync(cancellationToken: Cancellation)).Should().HaveCount(1);
-        (await fixture.Store.GetStringsAsOfVersionAsync("SetA", "en-US", 1, Cancellation)).Keys.Should().NotContain("Raw",
-            "as-of reads replay governed mutations only");
     }
 
     /// <summary>

@@ -14,13 +14,21 @@ upgrading.
 - [NuGet packages](https://www.nuget.org/packages/Jeninnet.Localization.Core)
 - [Migration guide](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/MIGRATION.md)
 
+## 1.0.0 — upcoming stable
+
+`1.0.0` is the first stable contract. It removes the six raw `ILocalizationResourceSet` write
+members (`Add`/`Update`/`Delete`, single and enumerable overloads). The resource-set contract is now
+read-only; every write goes through `IResourceAdminStore`, with validation, conflict reporting, audit,
+and history. Update seeding, tests, and administration code before upgrading. The stable surface
+contains **zero** public `[Obsolete]` members.
+
 ## 1.0.0-preview.3 — hardening candidate
 
 This release adds no new public API. It freezes the surface and removes release risk before `1.0.0`.
 
-- **Surface freeze.** All 44 API baselines are content-identical to the current tree; the six
-  deliberate raw-CRUD `[Obsolete]` members are unchanged. `api-compat` acknowledges only the rename
-  recorded below.
+- **Surface freeze.** All 44 API baselines were content-identical to the preview.3 tree; the six
+  deliberate raw-CRUD `[Obsolete]` members were present at that point. `1.0.0` removes them; see the
+  section above. `api-compat` acknowledged only the rename recorded below.
 - **Analyzer and quality gates.** 21 info-level IDE diagnostics were resolved, the tracked analyzer
   ledger is zero, and CI now enforces style plus analyzer diagnostics at info severity. The Sonar
   gate is green with 0% new duplication.

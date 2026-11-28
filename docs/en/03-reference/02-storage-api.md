@@ -46,20 +46,13 @@ public interface ILocalizationStore {
 
 ## `ILocalizationResourceSet`
 
-`ILocalizationResourceSet` exposes `ResourceSet`, `Culture`, `GetCultureInfo`, lookups, and
-`AddAsync`/`UpdateAsync`/`DeleteAsync` in single-entry and enumerable overloads.
-
-This is the low-level lifecycle surface for seeding, bulk import, and tests. It is **not** the
-governed path: raw CRUD (Create, Read, Update, Delete) does not validate through `ResourceAdminValidation`, does not report conflicts,
-does not raise audit events, and is not versioned.
-
-The six write members (`Add`/`Update`/`Delete`, sync and async overloads) carry `[Obsolete]`
-as a warning, not an error: ungoverned writes stay available for seeding and tests, but
-administered catalogs must go through `IResourceAdminStore`. The architecture test allowlists
-exactly these six members; any other `[Obsolete]` fails the build.
+`ILocalizationResourceSet` exposes `ResourceSet`, `Culture`, `GetCultureInfo`, and lookups. It is a
+read-only view: writes are not part of the contract. Every mutation goes through
+`IResourceAdminStore`, which validates, reports conflicts, raises the audit hook, and records
+history.
 
 `EmptyLocalizationResourceSet` is a read-only sentinel for a temporary miss; lookups return missing
-entries and mutations throw `NotSupportedException`.
+entries.
 
 ## `LocalizedStringEntry`
 
@@ -143,7 +136,7 @@ public interface IResourceHistoryStore : ILocalizationStore {
 }
 ```
 
-- History covers the governed path only. Raw resource-set CRUD is unversioned and unaudited.
+- History covers the governed path. The resource-set view is read-only; every write is versioned and audited.
 - Versions are monotonic and shared by every record of one batch. `Sequence` is independent and
   strictly increasing.
 - `GetHistoryAsync` uses an exclusive lower bound: only records with `Version > sinceVersion`. `0`
@@ -213,8 +206,8 @@ call returns `Applied = true`.
 
 ## Pitfalls
 
-**Pitfall:** raw resource-set CRUD bypasses validation, audit, and versioning; holding a resource set
-as a cache hides reloads.
+**Pitfall:** holding a resource set as a cache hides reloads; a write outside `IResourceAdminStore`
+bypasses validation, audit, and versioning.
 
 ## Concurrency and versioning
 
@@ -223,7 +216,7 @@ as a cache hides reloads.
   update for the version counter, so in-process writers cannot share a version.
 - Cross-process writers are not coordinated by that gate; add schema constraints or serialize them.
 - Persisted `Sequence` and `Version`, not wall-clock time, are authoritative.
-- Raw resource-set CRUD is not gated like the governed path; do not mix the two.
+- The resource-set contract is read-only; `IResourceAdminStore` is the only write path.
 
 ## Where to go next
 

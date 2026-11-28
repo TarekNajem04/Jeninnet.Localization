@@ -9,8 +9,6 @@ using Jeninnet.Assertions;
 
 namespace Jeninnet.Localization.Reference.Shared.Tests;
 
-#pragma warning disable CS0618 // These tests verify the immutable reference store rejects raw CRUD; the obsolete surface is exercised by design here.
-
 /// <summary>
 /// Contains the reference resource set store tests.
 /// </summary>
@@ -125,24 +123,6 @@ public sealed class ReferenceResourceSetStoreTests {
     public async Task ReloadAsync_CompletesWithoutMutationAsync() {
         await _store.ReloadAsync(TestContext.CancellationToken);
         (await _store.GetAllStringsForCultureAsync("en", TestContext.CancellationToken)).Should().HaveCount(LocalizationContent.GetTemplates("en").Count);
-    }
-
-    /// <summary>
-    /// Verifies that set mutation methods throw not is supported.
-    /// </summary>
-    [TestMethod]
-    public async Task SetMutationMethods_ThrowNotSupportedAsync() {
-        var set = await _store.GetResourceSetAsync(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, "en", TestContext.CancellationToken)
-            ?? throw new InvalidOperationException("Expected an 'en' resource set.");
-        var entry = await set.GetStringAsync(ReferenceKeys.APPLICATION_TITLE, TestContext.CancellationToken);
-        LocalizedStringEntry[] entries = [entry];
-
-        await ((Func<Task>)(() => set.AddAsync(entry, TestContext.CancellationToken))).Should().ThrowExactlyAsync<NotSupportedException>();
-        await ((Func<Task>)(() => set.AddAsync(entries, TestContext.CancellationToken))).Should().ThrowExactlyAsync<NotSupportedException>();
-        await ((Func<Task>)(() => set.UpdateAsync(entry, TestContext.CancellationToken))).Should().ThrowExactlyAsync<NotSupportedException>();
-        await ((Func<Task>)(() => set.UpdateAsync(entries, TestContext.CancellationToken))).Should().ThrowExactlyAsync<NotSupportedException>();
-        await ((Func<Task>)(() => set.DeleteAsync(entry, TestContext.CancellationToken))).Should().ThrowExactlyAsync<NotSupportedException>();
-        await ((Func<Task>)(() => set.DeleteAsync(entries, TestContext.CancellationToken))).Should().ThrowExactlyAsync<NotSupportedException>();
     }
 
     /// <summary>

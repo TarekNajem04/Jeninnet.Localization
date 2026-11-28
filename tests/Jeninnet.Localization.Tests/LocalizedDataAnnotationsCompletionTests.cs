@@ -905,42 +905,5 @@ public class LocalizedDataAnnotationsCompletionTests {
             entry = null;
             return false;
         }
-
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

@@ -204,14 +204,6 @@ public class ArchitectureTests {
                         continue;
                     }
 
-                    // The raw ILocalizationResourceSet write path is intentionally deprecated-but-retained:
-                    // the governed IResourceAdminStore path is preferred for administered catalogs while
-                    // seeding and tests keep using these six members. This is the only sanctioned exception.
-                    if(type.FullName == "Jeninnet.Localization.Abstractions.Store.ILocalizationResourceSet" &&
-                        (member.Name is "AddAsync" or "UpdateAsync" or "DeleteAsync")) {
-                        continue;
-                    }
-
                     var obsoleteAttributes = member.GetCustomAttributes<ObsoleteAttribute>()
                         .Where(
                             static attribute =>

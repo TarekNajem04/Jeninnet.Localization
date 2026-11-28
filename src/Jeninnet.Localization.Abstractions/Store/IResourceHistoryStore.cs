@@ -17,9 +17,8 @@ namespace Jeninnet.Localization.Abstractions.Store;
 /// and detect tampering with the trail through a hash chain.
 /// </para>
 /// <para>
-/// Versioning covers the governed  mutation path. Raw resource-set lifecycle
-/// writes (<see cref="ILocalizationResourceSet"/> CRUD (Create, Read, Update, Delete)) are not versioned and leave
-/// no audit records — the low-level path stays outside the accountability model.
+/// Versioning covers the governed mutation path. The resource-set interface is read-only;
+/// every write goes through this accountability model.
 /// </para>
 /// <para>
 /// Capability advertisement is two-level, mirroring

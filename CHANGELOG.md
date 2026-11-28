@@ -6,6 +6,13 @@ The format is inspired by Keep a Changelog. `1.0.0-preview.1` is the first publi
 
 ## [Unreleased]
 
+### Removed (breaking — stable surface)
+
+- The six raw `ILocalizationResourceSet` write members (`AddAsync`, `UpdateAsync`, and `DeleteAsync`,
+  single and enumerable overloads) are removed. `ILocalizationResourceSet` is read-only; every catalog
+  write goes through `IResourceAdminStore`, with validation, conflict reporting, audit, and history.
+  `1.0.0` therefore ships with zero public `[Obsolete]` members.
+
 ### Changed
 
 - Analyzer setup: `Roslynator.Analyzers`, `Roslynator.CodeAnalysis.Analyzers`, and
@@ -59,7 +66,7 @@ The format is inspired by Keep a Changelog. `1.0.0-preview.1` is the first publi
 
 - Runtime libraries target `net10.0` only at first (extended to `net10.0` + `net11.0` below) and the parity tool stays `net10.0`-only; the `net8.0`/`net9.0` legs are retired with their end of support (November 2026). `Directory.Packages.props` drops the per-TFM conditional pins, the 13 `#if NET9_0_OR_GREATER` shims are replaced with the modern branch (`Lock`, `ToHexStringLower`, `DiagnosticMethodInfo`), and CI tests a single TFM at that point. `1.0.0-preview.1` remains available for .NET 8/9 consumers.
 - Store read-model returns are now read-only interfaces: `GetResourceSetsAsync` returns `Task<IReadOnlyList<ILocalizationResourceSet>>`, `GetAllStrings[ForCulture]Async` and `GetStringsAsOfVersionAsync` return `Task<IReadOnlyDictionary<string, LocalizedStringEntry>>`, `GetSupportedCulturesAsync` returns `Task<IReadOnlyList<string>>`. Implementations returning `List<>`/`Dictionary<,>` keep working through implicit conversion; only callers that mutated the returned collections must copy first. The synchronizer now copies the snapshot into a working dictionary instead of mutating the store result.
-- Raw `ILocalizationResourceSet` CRUD (`Add/Update/DeleteAsync`) is now `[Obsolete]` (warning, not error): ungoverned writes stay available for seeding and tests, but administered catalogs must go through `IResourceAdminStore`. Internal forwarding shims and seeding tests carry justified suppressions; the architecture test allowlists exactly these six members.
+- Raw `ILocalizationResourceSet` CRUD (`Add/Update/DeleteAsync`) is now `[Obsolete]` (warning, not error): ungoverned writes stay available for seeding and tests, but administered catalogs must go through `IResourceAdminStore`. Internal forwarding shims and seeding tests carry justified suppressions; the architecture test allowlists exactly these six members. **Removed in `1.0.0`; the resource-set contract is read-only.**
 - `ProviderFeature` is now `[Flags]` with power-of-two values (`Preload = 4`, `Refresh = 8`, `Caching = 16`); sequential `3/4/5` values no longer exist. The API baseline dump now records enum underlying values so renumbering fails the surface test.
 
 ### Added

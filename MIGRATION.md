@@ -19,6 +19,22 @@ instead. Most of this guide does not apply to a greenfield project.
 > [CHANGELOG.md](CHANGELOG.md) before every upgrade, and assume that a later preview may adjust the
 > public surface.
 
+## 1.0.0 breaking change: raw resource-set writes removed
+
+`ILocalizationResourceSet` is read-only in `1.0.0`. The six raw write members (`AddAsync`,
+`UpdateAsync`, and `DeleteAsync`, single and enumerable overloads) are removed. Replace them with the
+governed store:
+
+| Removed | Replacement |
+|---|---|
+| `resourceSet.AddAsync(entry, …)` | `admin.CreateEntryAsync(entry.ResourceSet, entry.Culture, entry.Name, entry.Value, options, …)` |
+| `resourceSet.UpdateAsync(entry, …)` | `admin.UpdateEntryAsync(entry.ResourceSet, entry.Culture, entry.Name, entry.Value, options, …)` |
+| `resourceSet.DeleteAsync(entry, …)` | `admin.DeleteEntryAsync(entry.ResourceSet, entry.Culture, entry.Name, options, …)` |
+
+Resolve `IResourceAdminStore` from DI and inspect `ResourceAdminResult.Applied`/`Conflict` instead of
+assuming the write succeeded. For bulk seeding, use `ResourceSynchronizer` (dry-run first) or the admin
+store; do not add a replacement ungoverned write path.
+
 ---
 
 ## 1. Understand the two layers first

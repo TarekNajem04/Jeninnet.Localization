@@ -182,8 +182,8 @@ An administrator changes `Legal.Disclaimer` from version A to B with actor `alic
 
 ## Boundaries
 
-- **Governed path only.** History covers `IResourceAdminStore` mutations. Raw
-  `ILocalizationResourceSet` CRUD (Create, Read, Update, Delete) is not versioned and leaves no audit records.
+- **Governed path only.** History covers `IResourceAdminStore` mutations. The
+  `ILocalizationResourceSet` view is read-only; no write exists outside the governed contract.
 - **No dry-run records.** Dry runs mutate nothing and therefore audit nothing.
 - **No conflict records.** A refused mutation changes nothing and produces no audit entry; the
   conflict is returned in `ResourceAdminResult`.
@@ -208,8 +208,8 @@ only hashes. To retrieve historical text, use an as-of-version read against the 
 ordinary tampering; an unanchored chain can be rewritten by someone who can rewrite every
 subsequent record.
 
-**Pitfall:** mixing raw CRUD with governed edits and expecting a complete trail. The raw path
-leaves no records, so a later investigation will show unexplained gaps.
+**Pitfall:** bypassing `IResourceAdminStore`. The resource-set view is read-only; a writer that
+reaches the database outside the governed contract leaves no records and creates unexplained gaps.
 
 ## Where to go next
 

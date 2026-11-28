@@ -146,9 +146,9 @@ suppressing fallback. A successful fallback is expected behavior, not an error. 
 
 ## How do I let administrators edit strings at runtime?
 
-Use the EF Core resource-set store and the governed `IResourceAdminStore` path. Do not use raw
-`ILocalizationResourceSet` CRUD (Create, Read, Update, Delete) for administrative edits: it bypasses validation, conflict
-reporting, audit, and versioning. Remember that the store does not feed `IMessageLocalizer`; if
+Use the EF Core resource-set store and the governed `IResourceAdminStore` path.
+`ILocalizationResourceSet` is read-only; there is no other write path. Remember that the store does
+not feed `IMessageLocalizer`; if
 the runtime pipeline must see the edit, you need a synchronization strategy or a different
 architecture. See [Resource sets and the store](../02-guides/06-resource-sets-and-store.md).
 

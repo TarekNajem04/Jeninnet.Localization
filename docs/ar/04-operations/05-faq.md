@@ -157,9 +157,9 @@
 
 ## كيف أتيح للمسؤولين تحرير السلاسل وقت التشغيل؟
 
-استخدم مخزن مجموعات موارد EF Core ومسار <code dir="ltr">IResourceAdminStore</code> المحكوم. لا
-تستخدم CRUD (Create, Read, Update, Delete) الخام لـ <code dir="ltr">ILocalizationResourceSet</code> في التعديلات الإدارية: إنه
-يتجاوز التحقق والإبلاغ عن التعارضات والتدقيق والتأصيل. وتذكّر أن المخزن لا يغذّي
+استخدم مخزن مجموعات موارد EF Core ومسار <code dir="ltr">IResourceAdminStore</code> المحكوم.
+فـ<code dir="ltr">ILocalizationResourceSet</code> للقراءة فقط، ولا مسار كتابة آخر. وتذكّر أن
+المخزن لا يغذّي
 <code dir="ltr">IMessageLocalizer</code>؛ وإذا كان على خط أنابيب وقت التشغيل رؤية التعديل، فأنت
 تحتاج استراتيجية مزامنة أو معمارية مختلفة. راجع
 [مجموعات الموارد والمخزن](../02-guides/06-resource-sets-and-store.md).
