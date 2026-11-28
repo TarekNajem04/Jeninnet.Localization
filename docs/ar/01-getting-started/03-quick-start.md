@@ -15,12 +15,14 @@ dotnet new console -n LocalizationDemo
 cd LocalizationDemo
 dotnet add package Jeninnet.Localization.Core --source ..\artifacts
 dotnet add package Jeninnet.Localization.Providers.Json --source ..\artifacts
+dotnet add package Microsoft.Extensions.DependencyInjection
 ```
 
 </div>
 
 المسار <code dir="ltr">--source</code> يشير إلى مخزن الحزم المحلي. عدّله إذا كان المخزن في مكان
-آخر، واحذفه إذا كانت الحزم قد نُشرت.
+آخر، واحذفه إذا كانت الحزم قد نُشرت. تعتمد حزم المكتبة على تجريدات DI فقط؛ ويضيف مضيف
+الكونسول تنفيذ <code dir="ltr">Microsoft.Extensions.DependencyInjection</code> صراحةً.
 
 ## 2. اكتب كتالوجين (catalogs)
 

@@ -50,9 +50,11 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>analyzers</IncludeAssets>
         </PackageReference>
+        <!-- buildtransitive lets single-target projects import SourceLink.Common and
+             Microsoft.Build.Tasks.Git; without it their nuspec omits the repository commit. -->
         <PackageReference Include="Microsoft.SourceLink.GitHub">
             <PrivateAssets>all</PrivateAssets>
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+            <IncludeAssets>runtime; build; buildtransitive; native; contentfiles; analyzers</IncludeAssets>
         </PackageReference>
     </ItemGroup>
 

@@ -32,6 +32,10 @@ The format is inspired by Keep a Changelog. `1.0.0-preview.1` is the first publi
   (Avalonia 12.2.0, MicroCom 0.11.7, SQLitePCLRaw 3.0.5, WebView2). The release-artifact
   verification section now covers `.nupkg`/`.snupkg`, SBOM checksums, NuGet.org repository
   signatures, and the provenance caveat for GitHub release assets.
+- Package metadata: SourceLink imports its transitive `buildTransitive` assets, so single-target
+  analyzer, generator, MAUI, and WinUI nuspecs also embed the repository commit.
+- Installation docs: the console quick start adds `Microsoft.Extensions.DependencyInjection`
+  explicitly; the library packages depend on the DI abstractions only.
 
 ## [1.0.0-preview.3] - 2026-11-23
 

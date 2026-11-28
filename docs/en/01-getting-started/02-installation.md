@@ -12,8 +12,9 @@ calls out the registration-time behavior that surprises people most often.
   `global.json`). The generator, analyzer, and code fix build against Roslyn `5.12.0`, so a project
   that references them must be built with a compiler of at least that version; an older SDK fails
   the build with `CS9057`.
-- A project that can use `Microsoft.Extensions.DependencyInjection`. Console applications, ASP.NET
-  Core applications, worker services, Blazor hosts, and desktop hosts all qualify.
+- A project that can use `Microsoft.Extensions.DependencyInjection`. Console applications add the
+  `Microsoft.Extensions.DependencyInjection` package explicitly; ASP.NET Core applications, worker
+  services, Blazor hosts, and desktop hosts usually provide the container.
 - For the file providers, a content directory that is present at startup and deployed with the
   application.
 

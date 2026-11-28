@@ -12,10 +12,12 @@ dotnet new console -n LocalizationDemo
 cd LocalizationDemo
 dotnet add package Jeninnet.Localization.Core --source ..\artifacts
 dotnet add package Jeninnet.Localization.Providers.Json --source ..\artifacts
+dotnet add package Microsoft.Extensions.DependencyInjection
 ```
 
 Adjust the `--source` path if your local feed is elsewhere. If the packages have been published,
-omit `--source`.
+omit `--source`. The library packages depend on the DI abstractions only; a console host adds the
+`Microsoft.Extensions.DependencyInjection` implementation explicitly.
 
 ## 2. Create the catalogs
 

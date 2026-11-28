@@ -16,9 +16,9 @@
   المثبت في <code dir="ltr">global.json</code>). فالمولّد والمحلل وإصلاح الكود مبنيةة على Roslyn
   <code dir="ltr">5.12.0</code>، لذا يجب بناء أي مشروع يشير إليها بمترجم لا يقل عن تلك النسخة؛ وSDK أقدم
   يُفشل البناء بالخطأ <code dir="ltr">CS9057</code>.
-- مشروع يستطيع استخدام <code dir="ltr">Microsoft.Extensions.DependencyInjection</code>. تطبيقات
-  الكونسول (console applications) وتطبيقات ASP.NET Core وخدمات worker ومضيفات Blazor ومضيفات
-  سطح المكتب كلها مؤهلة.
+- مشروع يستطيع استخدام <code dir="ltr">Microsoft.Extensions.DependencyInjection</code>. وتضيف
+  تطبيقات الكونسول حزمة <code dir="ltr">Microsoft.Extensions.DependencyInjection</code> صراحةً؛
+  أما تطبيقات ASP.NET Core وخدمات worker ومضيفات Blazor ومضيفات سطح المكتب فتقدّم الحاوية عادةً.
 - بالنسبة لمزوّدي الملفات (file providers)، مجلد محتوى موجود عند بدء التشغيل ويُنشر مع التطبيق.
 
 ## التوفر والإصدار
