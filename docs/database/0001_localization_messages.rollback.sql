@@ -6,7 +6,7 @@
 --           ValidationMessages table and its original column names while
 --           preserving all rows.
 --
--- Canonical schema (FINAL_ARCHITECTURE.md §14):
+-- Canonical schema (docs/en/04-operations/06-ef-core-store-schema.md):
 --     Table   : LocalizationMessages
 --     Columns : Id, MessageKey, Culture, Template
 -- Legacy schema:

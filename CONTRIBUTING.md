@@ -8,12 +8,15 @@ long-term API stability.
 
 ## Current Project Status
 
-Jeninnet.Localization is in an API stabilization phase. The first public preview,
-`1.0.0-preview.1`, is published on NuGet for all 35 packages. The project remains pre-stable, and the
-public surface can still change before `1.0.0`.
+Jeninnet.Localization `1.0.0` is the first stable contract. All 44 packages ship under one version,
+the public surface is frozen by 44 committed API baselines, and the supported runtimes are
+`net10.0` (LTS) and `net11.0` (STS). See the
+[compatibility and versions chapter](docs/en/03-reference/07-compatibility-and-versions.md) for the
+support policy.
 
-During this stage, the project's internal architecture, CI/CD pipelines, quality gates, release
-process, and public APIs are still being refined and validated.
+The project's internal architecture, CI/CD pipelines, quality gates, release process, and public
+APIs are governed by the repository's documented quality gates. Breaking changes follow the
+compatibility policy.
 
 To maintain consistency and avoid unnecessary breaking changes, source-code contributions are
 temporarily limited to project maintainers.
@@ -43,7 +46,8 @@ At the current stage of the project:
 - Pull requests that improve documentation may be considered on a case-by-case basis.
 - Large design proposals should begin as an Issue or Discussion before implementation.
 
-Once the project reaches a stable baseline, external code contributions will be opened publicly.
+Source-code contributions remain limited to project maintainers; documentation contributions are
+welcome under the policy below.
 
 ## Documentation Contributions
 
@@ -59,21 +63,27 @@ src/
     Jeninnet.Localization.Abstractions
     Jeninnet.Localization.Core
     Jeninnet.Localization.Storage
-    providers/          (Memory, Json, Xml, ResX, PO, Satellite, Pseudo, Database.*, EntityFrameworkCore)
-    translation/        (Azure, Google)
+    Jeninnet.Localization  (metapackage)
+    providers/          (Memory, Json, Xml, ResX, PO, Ini, Toml, Satellite, Pseudo, Caching, Composite, Database.*, EntityFrameworkCore)
+    translation/        (Azure, DeepL, Google, Tms, Tms.Crowdin, Tms.Weblate)
     interchange/        (Abstractions, Csv, Po, ResX, Xliff)
     generators/         (Keys source generator)
     tooling/            (Keys extraction/parity CLI)
     analyzers/          (Localizability analyzer + code fix)
 
 integrations/
-    DataAnnotations, Mvc.Validation, Blazor, JavaScript, Diagnostics, RequestLocalization
+    Avalonia, Blazor, DataAnnotations, Diagnostics, JavaScript, Maui, Mvc.Validation, RequestLocalization, WinUI
 
 tests/
     Jeninnet.Localization.Tests
+    Jeninnet.Localization.HostIntegrations.Tests
 
 samples/
+    Jeninnet.Localization.Docs
     Jeninnet.Localization.Reference.*
+    Jeninnet.Localization.HostSamples.Shared
+    Jeninnet.Localization.Smoke.Aot
+    Jeninnet.Localization.Sample.AdminAuthorization
 
 consumers/
     Jeninnet.Localization.Consumer

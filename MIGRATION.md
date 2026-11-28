@@ -85,23 +85,23 @@ The complete inventory, dependencies, and "which package do I need?" guidance ar
 
 ## 3. Install the packages
 
-Pin the exact preview version. A floating version can silently pick up a later preview:
+Pin the exact version. A floating version can silently pick up a later release:
 
 ```powershell
-dotnet add package Jeninnet.Localization.Core --version 1.0.0-preview.1
-dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0-preview.1
+dotnet add package Jeninnet.Localization.Core --version 1.0.0
+dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0
 ```
 
 For a store-backed web application:
 
 ```powershell
-dotnet add package Jeninnet.Localization.Providers.Database.EntityFrameworkCore --version 1.0.0-preview.1
-dotnet add package Jeninnet.Localization.Integrations.RequestLocalization --version 1.0.0-preview.1
-dotnet add package Jeninnet.Localization.Integrations.Mvc.Validation --version 1.0.0-preview.1
+dotnet add package Jeninnet.Localization.Providers.Database.EntityFrameworkCore --version 1.0.0
+dotnet add package Jeninnet.Localization.Integrations.RequestLocalization --version 1.0.0
+dotnet add package Jeninnet.Localization.Integrations.Mvc.Validation --version 1.0.0
 ```
 
 `dotnet add package` needs `--prerelease` when you do not pass an exact version. Passing the exact
-version is the recommended form for a preview.
+version is the recommended form.
 
 ---
 
@@ -452,7 +452,7 @@ Reference the generator as a build-time analyzer and declare `.loc.json` catalog
 ```xml
 <ItemGroup>
   <PackageReference Include="Jeninnet.Localization.Generators.Keys"
-                    Version="1.0.0-preview.1"
+                    Version="1.0.0"
                     PrivateAssets="all" />
   <AdditionalFiles Include="Localization\en.loc.json" />
   <AdditionalFiles Include="Localization\ar.loc.json" />
@@ -472,7 +472,7 @@ strings and offers a code fix when the literal matches a generated key.
 `Jeninnet.Localization.Tools.Keys` is the `jeninnet-localization-keys` command:
 
 ```powershell
-dotnet tool install --global Jeninnet.Localization.Tools.Keys --version 1.0.0-preview.1
+dotnet tool install --global Jeninnet.Localization.Tools.Keys --version 1.0.0
 
 jeninnet-localization-keys `
   --catalog ./Localization `
@@ -569,5 +569,5 @@ The migration is designed to be reversible while the old registration and catalo
 - [Package map](https://tareknajem04.github.io/Jeninnet.Localization/en/appendix/02-package-map.html)
 - [Known limitations](https://tareknajem04.github.io/Jeninnet.Localization/en/03-reference/10-known-limitations.html)
 - [Full documentation](https://tareknajem04.github.io/Jeninnet.Localization/)
-- [Release notes](https://github.com/TarekNajem04/Jeninnet.Localization/releases/tag/v1.0.0-preview.1)
+- [Release notes](https://github.com/TarekNajem04/Jeninnet.Localization/releases/tag/v1.0.0)
 - [Changelog](CHANGELOG.md)

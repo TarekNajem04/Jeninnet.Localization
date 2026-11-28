@@ -47,6 +47,9 @@ history remains below for traceability.
   removal, the supported TFMs, and the post-release support/patch policy.
 - Security and known-limitations pages add a fail-closed ASP.NET Core authorization recipe for the
   governed store, backed by the `Jeninnet.Localization.Sample.AdminAuthorization` self-test.
+- Release-candidate documentation audit: relative links, API-reference coverage, Arabic text,
+  README claims, DocFX metadata/build, and the generated-site crawl are clean. The migration and
+  contributor guides pin `1.0.0`, and the SQL schema comments point to the public schema chapter.
 - Package validation evidence records 44 packages and 42 symbol packages, 11/11 consumer tests per
   TFM from a clean feed, and console, ASP.NET Core, and platform smoke coverage. Post-publication
   follow-up: set `PackageValidationBaselineVersion` to `1.0.0` for every package.
