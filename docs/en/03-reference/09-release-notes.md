@@ -5,22 +5,73 @@ summarizes what a release contains and what a consumer can rely on.
 
 ## Current status
 
-**Current preview line: `1.0.0-preview.3` (2026-11-23).** The 44 packages are versioned together;
-NuGet and GitHub Releases are the canonical source for the latest published version. It is a
-preview version, not a stable release: pin the exact version and review `CHANGELOG.md` before
-upgrading.
+**Stable release: `1.0.0` (2026-11-28).** The 44 packages are versioned together; NuGet and GitHub
+Releases are the canonical source for the published version and notes. `1.0.0` is the first stable
+contract. Preview packages are superseded; pin `1.0.0` and review `CHANGELOG.md` before upgrading.
 
 - [Latest GitHub release](https://github.com/TarekNajem04/Jeninnet.Localization/releases)
 - [NuGet packages](https://www.nuget.org/packages/Jeninnet.Localization.Core)
 - [Migration guide](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/MIGRATION.md)
 
-## 1.0.0 — upcoming stable
+## 1.0.0 — first stable release (2026-11-28)
 
-`1.0.0` is the first stable contract. It removes the six raw `ILocalizationResourceSet` write
-members (`Add`/`Update`/`Delete`, single and enumerable overloads). The resource-set contract is now
-read-only; every write goes through `IResourceAdminStore`, with validation, conflict reporting, audit,
-and history. Update seeding, tests, and administration code before upgrading. The stable surface
-contains **zero** public `[Obsolete]` members.
+`1.0.0` is the first stable contract and adds no new feature scope. It removes the six raw
+`ILocalizationResourceSet` write members (`Add`/`Update`/`Delete`, single and enumerable overloads).
+The resource-set contract is read-only; every write goes through `IResourceAdminStore`, with
+validation, conflict reporting, audit, and history. The stable surface contains **zero** public
+`[Obsolete]` members.
+
+### What shipped
+
+- **44 packages** at one version: 42 cross-platform packages plus the MAUI and WinUI host
+  integrations, all built from the same code for `net10.0` (LTS) and `net11.0` (STS).
+- The complete provider, interchange, translation, integration, analyzer, generator, and tooling
+  surface described in the [package map](../appendix/02-package-map.md); no package was removed.
+- One discoverability metapackage, `Jeninnet.Localization`, which references `Abstractions`, `Core`,
+  and `Storage`; the one-provider rule still applies.
+
+### Stable contract
+
+- The 44 committed API baselines are the release gate. A public signature change is a reviewed
+  event that requires a baseline update, a migration note, and a package-graph review.
+- Patch releases are backward-compatible. A breaking public change requires a major-version
+  decision under the [compatibility policy](07-compatibility-and-versions.md).
+- The analyzer baseline is zero-message, the build treats warnings as errors, and the analyzer,
+  style, and formatting gates run at info severity.
+
+### Verification
+
+- Both solutions build with **0 warnings / 0 errors**. Library tests: **2,123 passed / 6 skipped**
+  on each TFM; host integrations: **3 passed / 1 skipped**.
+- API baselines: **44/44** content-identical; the removed raw-CRUD members are the only intentional
+  public break since preview.3.
+- Package validation: **44 `.nupkg` and 42 `.snupkg`**; the consumers solution passes **11/11** per
+  TFM from the packed feed, and console, ASP.NET Core, and platform smoke paths pass.
+- Native AOT: `win-x64` published and ran on both TFMs; Linux AOT is the CI gate. SQLite is verified
+  in the post-removal suite; SQL Server, MySQL, and PostgreSQL post-removal runs are marked
+  unverified in this environment, while the preview.3 runs were green.
+- Performance evidence was refreshed on 2026-11-28; no path regressed above the run's noise
+  envelope. Security review: zero vulnerable or deprecated packages, zero open Dependabot, code
+  scanning, secret scanning, or advisory alerts.
+- Documentation: 1,032 relative links across 171 documents, Arabic-text and README-claims gates green,
+  and DocFX builds with zero warnings.
+
+### Upgrading from 1.0.0-preview.3
+
+- **Only public break:** the six raw resource-set write members are gone. Replace seeding, tests,
+  and administration code with `IResourceAdminStore` (or `ResourceSynchronizer` for bulk seeding).
+  The replacement table is in the [migration guide](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/MIGRATION.md).
+- **No other source change is required.** The preview.3 API surface is otherwise preserved; pin the
+  `1.0.0` package version and rebuild.
+- **Do not mix preview and stable packages** in one restore. Clear the package cache or use a fresh
+  package folder after the upgrade.
+
+### Support
+
+`1.0.0` is the current supported stable line; previews are superseded. Security reports go through
+GitHub Security Advisories. The supported TFMs, response targets, issue triage, and patch-release
+process are recorded in [Versions and support](07-compatibility-and-versions.md) and
+[`SECURITY.md`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/.github/SECURITY.md).
 
 ## 1.0.0-preview.3 — hardening candidate
 
@@ -143,13 +194,16 @@ The release is gated by repository evidence, not by a version number:
 The exact counts change as the suite grows; `CHANGELOG.md` and the test project are the source of
 truth.
 
-## Change policy for preview releases
+## Change policy
 
-`1.0.0-preview.1` is the first published package set, so there is no earlier Jeninnet package to
-upgrade from. Between previews the project may still adjust the public surface; every intentional
-public change is recorded in `CHANGELOG.md` and the committed API baselines are regenerated in the
-same change. After the stable `1.0.0`, the baselines become the release gate described in
+`1.0.0` is the first stable package set. The public surface is frozen: a patch release is
+backward-compatible, and a breaking public change requires a major-version decision, a baseline
+update, a migration note, and a package-graph review. Every intentional public change is recorded in
+`CHANGELOG.md`; the committed API baselines enforce the contract described in
 [Versions and support](07-compatibility-and-versions.md).
+
+The preview history remains below. `1.0.0-preview.1` was the first published package set, so there
+is no earlier Jeninnet package to upgrade from; preview packages are superseded by `1.0.0`.
 
 ## Known limitations
 

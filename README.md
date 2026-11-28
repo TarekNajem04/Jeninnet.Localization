@@ -7,11 +7,12 @@
 
 ![api stability: baselines ok](badges/api-stability.svg) ![architecture: invariants ok](badges/architecture.svg) ![target framework: net10.0/net11.0](badges/frameworks.svg) ![obsolete members: 0](badges/obsolete.svg)
 
-- **Release status:** [NuGet.org](https://www.nuget.org/packages/Jeninnet.Localization) and [GitHub Releases](https://github.com/TarekNajem04/Jeninnet.Localization/releases) are the canonical source for the latest published version and release notes. The packages remain previews until `1.0.0`; pin the exact version in production.
+- **Release status:** The `1.0.0` stable line is the current release. [NuGet.org](https://www.nuget.org/packages/Jeninnet.Localization) and [GitHub Releases](https://github.com/TarekNajem04/Jeninnet.Localization/releases) are the canonical source for the published version and release notes; pin the exact version in production. Preview packages are superseded.
 - **Try it now:** [Browse the live documentation](https://tareknajem04.github.io/Jeninnet.Localization/) — also available in [Arabic](https://tareknajem04.github.io/Jeninnet.Localization/ar/README.html).
 - **Target frameworks:** `net10.0` (LTS) and `net11.0` (STS); MAUI `net10.0`; WinUI `net10.0-windows10.0.19041.0`
 - **Security:** report privately through GitHub Security Advisories; see [SECURITY.md](.github/SECURITY.md).
 - **Support:** see [SUPPORT.md](.github/SUPPORT.md) and the [documentation](docs/en/README.md).
+- **Adoption boundaries:** [what the library provides and what it leaves to the host](docs/en/01-getting-started/05-adoption-boundaries.md).
 
 Jeninnet.Localization is a modular localization framework for .NET applications. It provides key-driven message localization, resource-set storage, file and database message providers, ASP.NET Core integration (including DataAnnotations and MVC validation messages), optional machine-translation providers (Azure Translator, DeepL, Google Translate), and TMS connectors (Crowdin, Weblate).
 

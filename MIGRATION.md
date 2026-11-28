@@ -1,7 +1,8 @@
-# Migrating to Jeninnet.Localization 1.0.0-preview.1
+# Migrating to Jeninnet.Localization 1.0.0
 
-`1.0.0-preview.1` is the first public release of Jeninnet.Localization. There is no earlier
-Jeninnet.Localization package to upgrade from.
+`1.0.0` is the first stable release of Jeninnet.Localization. If you are upgrading from
+`1.0.0-preview.3`, the only public break is the removal of the six raw resource-set write members;
+no other source change is required.
 
 This guide is for teams adopting the framework in an application that already localizes with
 `Microsoft.Extensions.Localization`, ResX resource files, `ResourceManager`, or a hand-rolled
@@ -14,10 +15,9 @@ If you are starting a new application, read
 and [Quick start](https://tareknajem04.github.io/Jeninnet.Localization/en/01-getting-started/03-quick-start.html)
 instead. Most of this guide does not apply to a greenfield project.
 
-> **Preview release.** `1.0.0-preview.1` is complete enough to build and evaluate against, but it is
-> not a stable `1.0.0`. Pin the exact preview version in your project files, review
-> [CHANGELOG.md](CHANGELOG.md) before every upgrade, and assume that a later preview may adjust the
-> public surface.
+> **Stable contract.** `1.0.0` freezes the public API. Patch releases are backward-compatible; a
+> breaking change requires a major-version decision, a baseline update, and a migration note. Review
+> [CHANGELOG.md](CHANGELOG.md) before upgrading.
 
 ## 1.0.0 breaking change: raw resource-set writes removed
 

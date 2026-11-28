@@ -2,9 +2,12 @@
 
 All notable changes to the Jeninnet.Localization solution are documented in this file.
 
-The format is inspired by Keep a Changelog. `1.0.0-preview.1` is the first public preview release and is not a stable release declaration. Changes that land after it are tracked under `[Unreleased]` until they ship.
+The format is inspired by Keep a Changelog. `1.0.0` is the first stable release; the preview
+history remains below for traceability.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-11-28
 
 ### Removed (breaking — stable surface)
 
@@ -36,6 +39,15 @@ The format is inspired by Keep a Changelog. `1.0.0-preview.1` is the first publi
   analyzer, generator, MAUI, and WinUI nuspecs also embed the repository commit.
 - Installation docs: the console quick start adds `Microsoft.Extensions.DependencyInjection`
   explicitly; the library packages depend on the DI abstractions only.
+
+### Documentation
+
+- Stable release notes (EN/AR), GitHub release notes, migration guide, known-limitations,
+  compatibility, support, and security pages now describe the `1.0.0` contract, the raw-CRUD
+  removal, the supported TFMs, and the post-release support/patch policy.
+- Package validation evidence records 44 packages and 42 symbol packages, 11/11 consumer tests per
+  TFM from a clean feed, and console, ASP.NET Core, and platform smoke coverage. Post-publication
+  follow-up: set `PackageValidationBaselineVersion` to `1.0.0` for every package.
 
 ## [1.0.0-preview.3] - 2026-11-23
 

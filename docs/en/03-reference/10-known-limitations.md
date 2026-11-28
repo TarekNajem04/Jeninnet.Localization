@@ -116,7 +116,7 @@ provisioning, or application authorization.
   application-level caching where appropriate; the store decorators do not wrap message providers,
   while the separate `Providers.Caching` package does. See
   [Provider reference](03-provider-reference.md).
-- **The PostgreSQL driver stays on the 10.x line in this preview.** Npgsql 11 requires
+- **The PostgreSQL driver stays on the 10.x line in this release.** Npgsql 11 requires
   `Microsoft.Extensions.Logging.Abstractions 11`, which conflicts with the `net10.0` lane's
   centralized 10.x pins (`NU1109`). The 10.0.4 patch is verified against PostgreSQL 17; the major
   upgrade is a 1.1.0 lane decision.
@@ -207,21 +207,23 @@ provisioning, or application authorization.
 
 ## Release and versioning
 
-- **The current release line is a preview.** The `1.0.0-preview.*` packages publish the same
-  44-package set; NuGet and GitHub Releases are the canonical source for the latest published
-  version. It is not a stable release. See [Release notes](09-release-notes.md).
-- **The preview is not a stable API promise.** The version is declared centrally and may still
-  change before the stable `1.0.0`; the baselines and changelog make each change deliberate.
+- **The current release line is stable `1.0.0`.** The 44 packages are versioned together; NuGet and
+  GitHub Releases are the canonical source for the published version. Preview packages are
+  superseded and should be upgraded. See [Release notes](09-release-notes.md).
+- **The stable API is the promise.** Patch releases are backward-compatible. A breaking public
+  change requires a major-version decision, a baseline update, a migration note, and a
+  package-graph review. The surface contains no public `[Obsolete]` members in `1.0.0`.
 - **Host-stack majors are deferred.** Windows App SDK 2.x, MAUI 11, and the WebView 11 package move
   together in a dedicated host-lane task; the Windows App SDK 1.8 patch is held at
   `1.8.260529003` because the CI runner's `winget` runtime is older than the newer pin's minimum
   (the bootstrap hangs rather than failing). These are recorded decisions with exit criteria, not
   silent omissions.
-- **No release cadence or LTS window is promised.** The compatibility page states the current
-  posture honestly; do not infer a support timeline from the version number. See
+- **No release cadence or LTS window is promised.** The latest stable minor receives fixes; do not
+  infer a long-term timeline from the version number. See
   [Compatibility and versions](07-compatibility-and-versions.md).
-- **Preview API changes are possible.** The API baselines and changelog make them deliberate, but
-  the surface can still change before the stable release.
+- **Unverified combinations stay labeled.** SQL Server, MySQL, and PostgreSQL post-removal runs,
+  Linux/macOS post-removal CI, and macOS AOT are recorded as unverified in this environment rather
+  than inferred from preview.3. See the [compatibility matrix](07-compatibility-and-versions.md).
 
 ## Related documentation
 

@@ -7,9 +7,9 @@ build, the API baselines, and the tests.
 ## Target frameworks and language
 
 - **Runtime libraries:** `net10.0` (.NET 10 LTS, supported through November 2028) and
-  `net11.0` (.NET 11 STS). Every cross-platform packable assembly ships both
-  `lib/net10.0` and `lib/net11.0` assets from the same code with no
-  TFM-conditional branches.
+  `net11.0` (.NET 11 STS). Every cross-platform runtime library ships both `lib/net10.0` and
+  `lib/net11.0` assets from the same code with no TFM-conditional branches. The build-time analyzer
+  and generator target `netstandard2.0`; the parity tool targets `net10.0`.
 - **Hosts and samples:** `net10.0` (desktop hosts use `net10.0-windows`; MAUI uses `net10.0`, WinUI uses `net10.0-windows10.0.19041.0`). Hosts follow their own lifecycles and stay on net10 for the `1.0.0` line.
 - **Platform integrations:** MAUI targets `net10.0`; WinUI targets `net10.0-windows10.0.19041.0`; Avalonia follows the runtime libraries (`net10.0` and `net11.0`).
 - **C# language version:** 15.0. The compiler is provided by the .NET 11 SDK, and the generated
@@ -37,7 +37,7 @@ suite covers the platform-specific baselines. There is no support claim for olde
 
 | Area | `net10.0` | `net11.0` | Notes |
 |---|---|---|---|
-| Runtime libraries (42 cross-platform) | Built, tested, packed | Built, tested, packed | Same code, no TFM branches; one TFM-independent API baseline |
+| Packable assemblies (42 cross-platform) | Built, tested, packed | Built, tested, packed | 39 runtime libraries plus the analyzer, generator, and tool; same code, no TFM branches; one TFM-independent API baseline |
 | Library test suite | Green | Green | Same expectations on both runtimes, separate CI legs |
 | Benchmarks project | Green | Builds; BDN cannot run it | BenchmarkDotNet 0.15.8 predates net11 (see performance evidence) |
 | NativeAOT smoke | Published + run (win-x64, linux-x64) | Published + run (win-x64, linux-x64) | Per-TFM ILCompiler pins (`10.0.15` / `11.0.0`) |
@@ -53,8 +53,8 @@ build plus the applicable run/test evidence; it is not a forward-looking promise
 | Operating system | Core build + tests (`net10.0` / `net11.0`) | Host suites | Native AOT smoke |
 |---|---|---|---|
 | Windows | **Verified post-removal**: main and Windows solutions 0/0; library tests green on both TFMs; consumer and sample tests green | WinUI, WPF, WinForms, MAUI, Avalonia, Blazor, MVC, API: build verified; desktop/platform host tests green | `win-x64` verified on both TFMs (`SMOKE OK`, exit 0) |
-| Linux | CI verified on `ubuntu-latest` for preview.3; the post-removal re-run is pending `T-14`/publication CI because the release branch is not pushed before `T-15` | Not applicable (host suites are Windows-only) | `linux-x64` verified on both TFMs in the preview.3 CI run; post-removal re-run pending `T-14` |
-| macOS | CI verified on `macos-latest` for preview.3; post-removal re-run pending `T-14` | Not applicable | Not verified |
+| Linux | CI verified on `ubuntu-latest` for preview.3; the post-removal re-run is part of the publication CI because the release branch is not pushed before publication | Not applicable (host suites are Windows-only) | `linux-x64` verified on both TFMs in the preview.3 CI run; post-removal re-run in the publication CI |
+| macOS | CI verified on `macos-latest` for preview.3; post-removal re-run in the publication CI | Not applicable | Not verified |
 
 Database engines (real-server runtime lookups, both TFMs):
 
@@ -69,12 +69,12 @@ The database runtime tests are opt-in: they read `JENINNET_TEST_SQLSERVER_CONNEC
 `JENINNET_TEST_MYSQL_CONNECTION`, and `JENINNET_TEST_POSTGRESQL_CONNECTION`, and report
 inconclusive when the variable is unset so a CI run without servers stays green. The `1.0.0`
 matrix therefore records the server engines as unverified in this environment rather than inferring
-coverage; the opt-in tests remain ready for `T-14`/the release environment.
+coverage; the opt-in tests remain ready for the publication environment.
 
 ## Versioning
 
-- There is one solution-wide version, declared in `Directory.Build.props`. It remains
-  `1.0.0-preview.3` until the release-cut task (`T-13`) changes it to `1.0.0`.
+- There is one solution-wide version, declared once in `Directory.Build.props`. The `1.0.0` release
+  uses that single declaration; all packages are packed from the same commit.
 - Project name, assembly name, root namespace, and package id are unified. Projects must not declare
   their own `<Version>`.
 - `1.0.0-preview.1` is the first public release (35 packages). `1.0.0-preview.2` introduced the
@@ -82,8 +82,8 @@ coverage; the opt-in tests remain ready for `T-14`/the release environment.
   the TMS connector contract with its Crowdin and Weblate implementations, the composite provider,
   and the message-provider caching decorators. `1.0.0-preview.3` ships the same 44 packages with
   refreshed dependencies and the hardening work recorded in `CHANGELOG.md`.
-- `CHANGELOG.md` is the release-notes source. It records intentional public changes under
-  `### Changed`; preview releases may still adjust the surface.
+- `CHANGELOG.md` is the release-notes source. It records intentional public changes; after
+  `1.0.0`, the public surface is frozen and patch releases are backward-compatible.
 - `1.0.0` removes the six raw `ILocalizationResourceSet` write members (`Add`/`Update`/`Delete`,
   single and enumerable overloads). The resource-set contract is read-only; every write goes through
   `IResourceAdminStore`. The stable surface contains **zero** public `[Obsolete]` members, and the
@@ -126,14 +126,33 @@ private links:
    where one is needed.
 6. **Package validation.** The packed packages and the consumer solution must still validate.
 
-While the release line is a preview, changes to the public surface are still allowed, but they follow
-the same visibility rules. The changelog contains a concrete example: the XLIFF (XML Localization Interchange File Format) status type was renamed to the
-shared `CatalogKeyStatus` across the interchange family.
+With `1.0.0` stable, changes to the public surface follow the mechanism above. Patch releases are
+backward-compatible; a change that alters a public signature requires a major-version decision, a
+baseline update, a migration note, and a review of the package dependency graph. The changelog
+contains the preview-era example: the XLIFF (XML Localization Interchange File Format) status type
+was renamed to the shared `CatalogKeyStatus` across the interchange family.
 
-After the stable `1.0.0`, the same mechanism becomes the API promise: a change that alters a public
-signature is expected to require a major-version decision, a baseline update, a migration note, and a
-review of the package dependency graph. The repository has not published a release cadence or a
-long-term support window, so no such promise is claimed here.
+## Support and patch policy
+
+`1.0.0` is the current stable line. The latest stable minor receives fixes; preview packages are
+superseded when `1.0.0` publishes. Supported TFMs are `net10.0` and `net11.0` as listed above. The
+repository has not published a release cadence or a long-term support window, so no such promise is
+claimed.
+
+| Stage | Target |
+|---|---|
+| Acknowledge a private security report or a new issue | 2 business days |
+| Triage severity and affected versions | 5 business days |
+| Critical or high fix / documented mitigation | 7 days |
+| Moderate fix | 30 days |
+| Low finding | Next scheduled release |
+
+A patch release stays on the latest stable minor (`1.0.x`), updates `CHANGELOG.md`, and reruns the
+build, test, package-validation, consumer, and documentation gates before publishing through the
+same provenance workflow. A breaking public change is never a patch. Security reports follow
+[`SECURITY.md`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/.github/SECURITY.md);
+day-to-day support and issue triage follow
+[`SUPPORT.md`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/.github/SUPPORT.md).
 
 ## AOT and trimming
 

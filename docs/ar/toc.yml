@@ -11,6 +11,8 @@
       href: 01-getting-started/03-quick-start.md
     - name: النموذج الذهني (mental model)
       href: 01-getting-started/04-mental-model.md
+    - name: حدود التبني (adoption boundaries)
+      href: 01-getting-started/05-adoption-boundaries.md
 
 - name: الأدلة
   items:

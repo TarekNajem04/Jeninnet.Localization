@@ -1,18 +1,18 @@
 # Release Checklist
 
-This checklist gates every preview release. It mirrors the ROADMAP exit criteria and the
+This checklist gates every release. It mirrors the ROADMAP exit criteria and the
 publish workflow (`.github/workflows/nuget-publish.yml`); a release ships only when every box
 is checked with evidence.
 
 ## Version and tag
 
-- [ ] `Directory.Build.props` `<Version>` equals the release version (e.g. `1.0.0-preview.3`).
-- [ ] The tag is `v<Version>` (e.g. `v1.0.0-preview.3`) and points at the release commit.
-- [ ] `CHANGELOG.md` has an entry for the release; preview scope still allows surface adjustments.
+- [ ] `Directory.Build.props` `<Version>` equals the release version (e.g. `1.0.0`).
+- [ ] The tag is `v<Version>` (e.g. `v1.0.0`) and points at the release commit.
+- [ ] `CHANGELOG.md` has a dated entry for the release; the stable public surface is frozen.
 - [ ] A notes file exists at `.github/release-notes/v<Version>.md`; otherwise GitHub generates
   notes from the commit range.
-- [ ] The GitHub release is created with `--prerelease` while the version carries a prerelease
-  label, so nuget.org and GitHub both mark it as a preview.
+- [ ] The GitHub release is created with `--prerelease` only while the version carries a
+  prerelease label. A stable release is not marked prerelease.
 
 ## Build and test
 
@@ -56,7 +56,10 @@ is checked with evidence.
   validation, artifact upload (30-day retention), OIDC push with `--skip-duplicate`, and the
   GitHub release with attached `.nupkg`/`.snupkg`.
 - [ ] The production environment approval completed before the push step.
-- [ ] nuget.org lists the version as a prerelease with all packages visible.
+- [ ] nuget.org lists the stable version with all packages visible; preview versions remain marked
+  as prerelease.
+- [ ] Post-publication follow-up recorded: set `PackageValidationBaselineVersion` to `1.0.0` for
+  every package and run the baseline check in the next change.
 
 ## Where to go next
 
