@@ -213,25 +213,38 @@ policy.
 
 ## Release artifact verification
 
-Every tagged release publishes the packages, an SPDX 2.2 SBOM, and a GitHub build-provenance
-attestation generated in the same workflow run that packs and publishes the packages.
+Every tagged release publishes the `.nupkg` and `.snupkg` files, an SPDX 2.2 SBOM, and a GitHub
+build-provenance attestation generated in the same workflow run that packs and publishes them.
 
+- **Packages and symbols.** Each `.nupkg` is packed with `EnablePackageValidation=true`; its
+  `.snupkg` carries SourceLink-enabled PDBs and is pushed with the package. NuGet.org repository-signs
+  the `.nupkg` on push.
 - **SBOM.** `Jeninnet.Localization-<version>.spdx.json` is attached to the GitHub release (and the
   workflow artifacts). It is generated with `Microsoft.Sbom.DotNetTool` over the packed `.nupkg` and
-  `.snupkg` files, so the file list and checksums describe the exact artifacts that were published.
-- **Build provenance.** The packages are attested with `actions/attest-build-provenance`; verify a
-  downloaded package with:
+  `.snupkg` files, so the file list and SHA-256 checksums describe the exact artifacts that were
+  published.
+- **Build provenance.** The release `.nupkg` and `.snupkg` assets are attested with
+  `actions/attest-build-provenance`; verify the copy downloaded from the GitHub release (the NuGet.org
+  copy carries an additional repository signature and a different digest) with:
 
   ```bash
   gh attestation verify Jeninnet.Localization.Core.<version>.nupkg \
     --repo TarekNajem04/Jeninnet.Localization
   ```
 
-- **Signing decision.** Preview packages are **not** author-signed with a certificate. The
-  verification chain is NuGet.org repository signing, SourceLink, the published SHA-256 hashes, the
-  SBOM, and the provenance attestation. Certificate signing is deferred until a code-signing
-  certificate and rotation policy are provisioned; when that lands, the publish workflow will run
-  `dotnet nuget sign` and `dotnet nuget verify --all` before pushing.
+- **Hashes and signature.** The SBOM records SHA-256 checksums for the files it inventories, and the
+  provenance attestation binds the package digests. Verify a downloaded package's repository
+  signature and content hash with:
+
+  ```bash
+  dotnet nuget verify --all Jeninnet.Localization.Core.<version>.nupkg
+  ```
+
+- **Signing decision.** Packages are **not** author-signed with a certificate. The verification
+  chain is NuGet.org repository signing, SourceLink, the SBOM checksums, and the provenance
+  attestation. Certificate signing is deferred until a code-signing certificate and rotation policy
+  are provisioned; when that lands, the publish workflow will run `dotnet nuget sign` and
+  `dotnet nuget verify --all` before pushing.
 
 ## Recommendation checklist
 

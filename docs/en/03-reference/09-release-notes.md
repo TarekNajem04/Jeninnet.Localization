@@ -44,8 +44,8 @@ This release adds no new public API. It freezes the surface and removes release 
   lookups measured 86–100 ns before the fix and 68–72 ns after it, back inside the preview.2 range.
   Conditions and results are recorded in [Performance evidence](../04-operations/07-performance-evidence.md).
 - **Supply chain.** Every release attaches an SPDX 2.2 SBOM generated from the packed artifacts and a
-  GitHub build-provenance attestation. Preview packages are not certificate-signed; the verification
-  chain and the deferred signing decision are documented in
+  GitHub build-provenance attestation. Packages are not certificate-signed; the verification chain
+  and the deferred signing decision are documented in
   [Security](../04-operations/02-security.md#release-artifact-verification).
 
 ### Upgrading from 1.0.0-preview.2

@@ -208,26 +208,38 @@ UTF-8، غير مملّحتين عمداً كي تعمل المساواة وكش
 
 ## التحقق من بيانات الإصدار
 
-ينشر كل إصدار موسوم الحزم وSBOM بصيغة SPDX 2.2 وإثبات منشأ بناء من GitHub، وتُولَّد كلها في تشغيل
-سير العمل نفسه الذي يحزم الحزم وينشرها.
+ينشر كل إصدار موسوم ملفات <code dir="ltr">.nupkg</code> و<code dir="ltr">.snupkg</code> وSBOM
+بصيغة SPDX 2.2 وإثبات منشأ بناء من GitHub، وتُولَّد كلها في تشغيل سير العمل نفسه الذي يحزم الحزم
+وينشرها.
 
+- **الحزم والرموز.** تُحزم كل <code dir="ltr">.nupkg</code> بـ
+  <code dir="ltr">EnablePackageValidation=true</code>؛ وتحمِل <code dir="ltr">.snupkg</code> ملفات
+  PDB المفعّلة بـ <code dir="ltr">SourceLink</code> وتُدفع مع الحزمة. ويوقّع NuGet.org الحزمة
+  بتوقيع المستودع عند الدفع.
 - **SBOM.** يُرفَق <code dir="ltr">Jeninnet.Localization-&lt;version&gt;.spdx.json</code> بإصدار
   GitHub (وبمخرجات سير العمل). ويُولَّد بأداة <code dir="ltr">Microsoft.Sbom.DotNetTool</code>
   فوق ملفات <code dir="ltr">.nupkg</code> و<code dir="ltr">.snupkg</code> المحزومة، لذا تصف قائمة
-  الملفات وبصماتها الحزم المنشورة نفسها.
-- **إثبات المنشأ.** تُوثَّق الحزم بـ <code dir="ltr">actions/attest-build-provenance</code>؛
-  وتحقق من حزمة مُنزَّلة بـ:
+  الملفات وبصمات <code dir="ltr">SHA-256</code> الحزم المنشورة نفسها.
+- **إثبات المنشأ.** تُوثَّق ملفات <code dir="ltr">.nupkg</code> و<code dir="ltr">.snupkg</code>
+  المنشورة في GitHub Release بـ <code dir="ltr">actions/attest-build-provenance</code>؛ وتحقق من
+  النسخة المنزَّلة من GitHub Release (نسخة NuGet.org تحمل توقيع مستودع إضافياً وبصمة مختلفة) بـ:
 
   ```bash
   gh attestation verify Jeninnet.Localization.Core.<version>.nupkg \
     --repo TarekNajem04/Jeninnet.Localization
   ```
 
-- **قرار التوقيع.** حزم المعاينة **غير** موقّعة بشهادة مؤلف. وسلسلة التحقق هي توقيع مستودع
-  NuGet.org وSourceLink وبصمات SHA-256 المنشورة وSBOM وإثبات المنشأ. ويُؤجَّل التوقيع بالشهادة حتى
-  توفير شهادة توقيع كود وسياسة تدوير؛ وعندها سيشغّل سير عمل النشر
-  <code dir="ltr">dotnet nuget sign</code> و<code dir="ltr">dotnet nuget verify --all</code>
-  قبل الدفع.
+- **البصمات والتوقيع.** يسجّل SBOM بصمات <code dir="ltr">SHA-256</code> للملفات التي يحصيها،
+  ويربط إثبات المنشأ بصمات الحزم. تحقّق من توقيع حزمة مُنزَّلة وبصمة محتواها بـ:
+
+  ```bash
+  dotnet nuget verify --all Jeninnet.Localization.Core.<version>.nupkg
+  ```
+
+- **قرار التوقيع.** الحزم **غير** موقّعة بشهادة مؤلف. وسلسلة التحقق هي توقيع مستودع NuGet.org
+  وSourceLink وبصمات SBOM وإثبات المنشأ. ويُؤجَّل التوقيع بالشهادة حتى توفير شهادة توقيع كود
+  وسياسة تدوير؛ وعندها سيشغّل سير عمل النشر <code dir="ltr">dotnet nuget sign</code> و
+  <code dir="ltr">dotnet nuget verify --all</code> قبل الدفع.
 
 ## قائمة توصيات
 
