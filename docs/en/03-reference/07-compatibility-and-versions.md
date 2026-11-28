@@ -1,7 +1,7 @@
 # Compatibility and Versions
 
 This chapter states the support posture the repository actually enforces. It is deliberately
-conservative: the first public release is a preview, and the promises are the ones encoded in the
+conservative: `1.0.0` is the first stable contract, and the promises are the ones encoded in the
 build, the API baselines, and the tests.
 
 ## Target frameworks and language
@@ -10,7 +10,7 @@ build, the API baselines, and the tests.
   `net11.0` (.NET 11 STS). Every cross-platform packable assembly ships both
   `lib/net10.0` and `lib/net11.0` assets from the same code with no
   TFM-conditional branches.
-- **Hosts and samples:** `net10.0` (desktop hosts use `net10.0-windows`; MAUI uses `net10.0`, WinUI uses `net10.0-windows10.0.19041.0`). Hosts follow their own lifecycles and stay on net10 for the preview line.
+- **Hosts and samples:** `net10.0` (desktop hosts use `net10.0-windows`; MAUI uses `net10.0`, WinUI uses `net10.0-windows10.0.19041.0`). Hosts follow their own lifecycles and stay on net10 for the `1.0.0` line.
 - **Platform integrations:** MAUI targets `net10.0`; WinUI targets `net10.0-windows10.0.19041.0`; Avalonia follows the runtime libraries (`net10.0` and `net11.0`).
 - **C# language version:** 15.0. The compiler is provided by the .NET 11 SDK, and the generated
   assemblies target the .NET 10 LTS and .NET 11 STS runtimes.
@@ -42,37 +42,39 @@ suite covers the platform-specific baselines. There is no support claim for olde
 | Benchmarks project | Green | Builds; BDN cannot run it | BenchmarkDotNet 0.15.8 predates net11 (see performance evidence) |
 | NativeAOT smoke | Published + run (win-x64, linux-x64) | Published + run (win-x64, linux-x64) | Per-TFM ILCompiler pins (`10.0.15` / `11.0.0`) |
 | Consumer validation | Restore, build, test, run | Restore, build, test, run | From the packed feed, per-TFM output dirs |
-| MAUI / WinUI integrations | `net10.0` / `net10.0-windows10.0.19041.0` | Not targeted | Host lifecycles (MAUI 10 packages, WinAppSDK 1.8); stay net10 for the preview line |
+| MAUI / WinUI integrations | `net10.0` / `net10.0-windows10.0.19041.0` | Not targeted | Host lifecycles (MAUI 10 packages, WinAppSDK 1.8); stay net10 for the `1.0.0` line |
 | Samples | `net10.0` | Not targeted | Follow the host selectors, not the library matrix |
 
-### Verified matrix (2026-11-23)
+### Verified matrix (2026-11-28)
 
-The following combinations were exercised for the current tree. "Verified" means a build plus the
-applicable run/test evidence; it is not a forward-looking promise.
+The following combinations were exercised for the post-removal `1.0.0` tree. "Verified" means a
+build plus the applicable run/test evidence; it is not a forward-looking promise.
 
 | Operating system | Core build + tests (`net10.0` / `net11.0`) | Host suites | Native AOT smoke |
 |---|---|---|---|
-| Windows | Verified (local + `windows-latest`) | WinUI, WPF, WinForms, MAUI, Avalonia, Blazor, MVC, API: build verified; desktop and platform host tests green | `win-x64` verified on both TFMs (`SMOKE OK`) |
-| Linux | Verified (`ubuntu-latest`) | Not applicable (host suites are Windows-only) | `linux-x64` verified on both TFMs (CI) |
-| macOS | Verified (`macos-latest`) | Not applicable | Not verified |
+| Windows | **Verified post-removal**: main and Windows solutions 0/0; library tests green on both TFMs; consumer and sample tests green | WinUI, WPF, WinForms, MAUI, Avalonia, Blazor, MVC, API: build verified; desktop/platform host tests green | `win-x64` verified on both TFMs (`SMOKE OK`, exit 0) |
+| Linux | CI verified on `ubuntu-latest` for preview.3; the post-removal re-run is pending `T-14`/publication CI because the release branch is not pushed before `T-15` | Not applicable (host suites are Windows-only) | `linux-x64` verified on both TFMs in the preview.3 CI run; post-removal re-run pending `T-14` |
+| macOS | CI verified on `macos-latest` for preview.3; post-removal re-run pending `T-14` | Not applicable | Not verified |
 
 Database engines (real-server runtime lookups, both TFMs):
 
 | Engine | Verified version | Result |
 |---|---|---|
-| SQL Server | 2025 (container) | Runtime lookup green |
-| MySQL | 9 (container) | Runtime lookup green |
-| PostgreSQL | 17 (container) | Runtime lookup green |
-| SQLite | in-memory / file | EF Core store and provider suites green in the default run |
+| SQL Server | 2025 (container, preview.3) | **Unverified in this environment for the post-removal tree**: no local server and no Docker daemon. The preview.3 run was green. |
+| MySQL | 9 (container, preview.3) | **Unverified in this environment for the post-removal tree**: no local server and no Docker daemon. The preview.3 run was green. |
+| PostgreSQL | 17 (container, preview.3) | **Unverified in this environment for the post-removal tree**: no local server and no Docker daemon. The preview.3 run was green. |
+| SQLite | in-memory / file | **Verified** in the post-removal default test run; EF Core store and provider suites green. |
 
 The database runtime tests are opt-in: they read `JENINNET_TEST_SQLSERVER_CONNECTION`,
 `JENINNET_TEST_MYSQL_CONNECTION`, and `JENINNET_TEST_POSTGRESQL_CONNECTION`, and report
-inconclusive when the variable is unset so a CI run without servers stays green. The table above
-records a run with all three engines available; the CI matrix does not provision them.
+inconclusive when the variable is unset so a CI run without servers stays green. The `1.0.0`
+matrix therefore records the server engines as unverified in this environment rather than inferring
+coverage; the opt-in tests remain ready for `T-14`/the release environment.
 
 ## Versioning
 
-- There is one solution-wide version, `1.0.0-preview.3`, declared in `Directory.Build.props`.
+- There is one solution-wide version, declared in `Directory.Build.props`. It remains
+  `1.0.0-preview.3` until the release-cut task (`T-13`) changes it to `1.0.0`.
 - Project name, assembly name, root namespace, and package id are unified. Projects must not declare
   their own `<Version>`.
 - `1.0.0-preview.1` is the first public release (35 packages). `1.0.0-preview.2` introduced the
@@ -82,12 +84,10 @@ records a run with all three engines available; the CI matrix does not provision
   refreshed dependencies and the hardening work recorded in `CHANGELOG.md`.
 - `CHANGELOG.md` is the release-notes source. It records intentional public changes under
   `### Changed`; preview releases may still adjust the surface.
-- Six deliberate `[Obsolete]` members exist: the raw `ILocalizationResourceSet` write path
-  (`Add`/`Update`/`Delete`, sync and async overloads) is deprecated-but-retained for seeding
-  and tests while administered catalogs must go through `IResourceAdminStore`. The
-  architecture test allowlists exactly these six members; any other `[Obsolete]` fails the
-  build. The published preview API otherwise contains canonical names only; renames happen
-  directly rather than through obsolete shims.
+- `1.0.0` removes the six raw `ILocalizationResourceSet` write members (`Add`/`Update`/`Delete`,
+  single and enumerable overloads). The resource-set contract is read-only; every write goes through
+  `IResourceAdminStore`. The stable surface contains **zero** public `[Obsolete]` members, and the
+  architecture test fails on any new one.
 
 The committed API baselines are the compatibility gate. A change that alters a public signature is a
 deliberate, reviewed event, not an accident that slips into a build.
