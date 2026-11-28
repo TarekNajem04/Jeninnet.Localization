@@ -53,7 +53,7 @@ validation, conflict reporting, audit, and history. The stable surface contains 
 - Performance evidence was refreshed on 2026-11-28; no path regressed above the run's noise
   envelope. Security review: zero vulnerable or deprecated packages, zero open Dependabot, code
   scanning, secret scanning, or advisory alerts.
-- Documentation: 1,032 relative links across 171 documents, Arabic-text and README-claims gates green,
+- Documentation: 1,033 relative links across 171 documents, Arabic-text and README-claims gates green,
   and DocFX builds with zero warnings.
 
 ### Upgrading from 1.0.0-preview.3

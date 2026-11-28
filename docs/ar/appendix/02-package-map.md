@@ -4,10 +4,11 @@
 
 يوجد 44 مشروعاً قابلاً للتغليف في المستودع. ولكل واحد قاعدة الهوية نفسها: اسم المشروع يساوي اسم
 التجميعة يساوي مساحة الأسماء الجذرية يساوي معرّف الحزمة، وإصدار الحل
-<code dir="ltr">1.0.0-preview.3</code>. ونشرت خلاصة <code dir="ltr">preview.1</code> خمساً وثلاثين حزمة؛
+<code dir="ltr">1.0.0</code>. ونشرت خلاصة <code dir="ltr">preview.1</code> خمساً وثلاثين حزمة؛
 وقدّمت خلاصة <code dir="ltr">preview.2</code> مجموعة الحزم الـ44 بإضافة حزمة الاكتشاف ومزوّدي INI وTOML
-ومزوّد DeepL وعقد موصّل TMS مع تنفيذي Crowdin وWeblate ومغلّفات التخزين المؤقت. وتشحن
-<code dir="ltr">preview.3</code> الحزم الـ44 نفسها بتبعيات محدَّثة وأعمال التثبيت؛ والحزم المحلية تأتي من
+ومزوّد DeepL وعقد موصّل TMS مع تنفيذي Crowdin وWeblate ومغلّفات التخزين المؤقت. وشحنت
+<code dir="ltr">preview.3</code> الحزم الـ44 نفسها بتبعيات محدَّثة وأعمال التثبيت؛ ويجمّد
+<code dir="ltr">1.0.0</code> تلك المجموعة كعقد مستقر. والحزم المحلية تأتي من
 <code dir="ltr">dotnet pack</code> ومجلد
 <code dir="ltr">artifacts/</code>. وتشحن كل حزمة عابرة للمنصات أصلي
 <code dir="ltr">lib/net10.0</code> و<code dir="ltr">lib/net11.0</code> من الكود نفسه؛ ويبقى تكاملا
@@ -51,6 +52,7 @@ NuGet يحل الإغلاق التعدي.
 | [<code dir="ltr">Jeninnet.Localization.Providers.Ini</code>](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Ini/README.md) | يخدم كتالوجات INI مسطحة (<code dir="ltr">key = value</code> مع أقسام <code dir="ltr">[Section]</code> اختيارية)، ملفاً لكل ثقافة، مع إعادة تحميل ساخنة اختيارية. | <code dir="ltr">Abstractions</code> و<code dir="ltr">Storage</code>؛ و<code dir="ltr">DependencyInjection.Abstractions</code>. |
 | [<code dir="ltr">Jeninnet.Localization.Providers.Toml</code>](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Toml/README.md) | يخدم كتالوجات TOML مسطحة (<code dir="ltr">key = "value"</code> بقيم نصية فقط، مع أقسام <code dir="ltr">[Section]</code> اختيارية)، ملفاً لكل ثقافة، مع إعادة تحميل ساخنة اختيارية. | <code dir="ltr">Abstractions</code> و<code dir="ltr">Storage</code>؛ و<code dir="ltr">DependencyInjection.Abstractions</code>. |
 | [<code dir="ltr">Jeninnet.Localization.Providers.Caching</code>](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Caching/README.md) | مغلّفات تخزين مؤقت بمدة صلاحية (داخل الذاكرة وموزّعة) لأي مزوّد رسائل، مع دمج الطلبات المتزامنة والتحميل المسبق والتحديث وأحداث الاكتساب. | <code dir="ltr">Abstractions</code>؛ و<code dir="ltr">Caching.Abstractions</code> و<code dir="ltr">DependencyInjection.Abstractions</code> و<code dir="ltr">Options</code>. |
+| [<code dir="ltr">Jeninnet.Localization.Providers.Composite</code>](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Composite/README.md) | تركيب مرتب اختياري: يُحل كل مفتاح عبر المزوّدات الداخلية بترتيب الإنشاء ويفوز أول قالب دقيق غير فارغ؛ بلا دمج أو ترجمة أو سلسلة ارتداد. | <code dir="ltr">Abstractions</code>؛ و<code dir="ltr">DependencyInjection.Abstractions</code>. |
 | [<code dir="ltr">Jeninnet.Localization.Providers.Xml</code>](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Xml/README.md) | يخدم مستندات رسائل XML، ملفاً لكل ثقافة في التسجيل متعدد الثقافات، مع إعادة تحميل ساخنة اختيارية. | <code dir="ltr">Abstractions</code> و<code dir="ltr">Storage</code>؛ و<code dir="ltr">DependencyInjection.Abstractions</code>. |
 | [<code dir="ltr">Jeninnet.Localization.Providers.ResX</code>](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.ResX/README.md) | يخدم موارد <code dir="ltr">.resx</code> المضمّنة عبر <code dir="ltr">ResourceManager</code> ببحث ثقافة دقيق. | <code dir="ltr">Abstractions</code>؛ و<code dir="ltr">DependencyInjection.Abstractions</code>. |
 | [<code dir="ltr">Jeninnet.Localization.Providers.Satellite</code>](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Satellite/README.md) | يخدم موارد محايدة مترجمة وتجميعات satellite، بما فيها حزم مؤلَّفة في مكان آخر. | <code dir="ltr">Abstractions</code>؛ و<code dir="ltr">DependencyInjection.Abstractions</code>. |

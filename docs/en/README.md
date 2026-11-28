@@ -144,7 +144,7 @@ The book has four parts and an appendix.
 8. [Migration from Microsoft.Extensions.Localization](03-reference/08-migration-from-ms-extensions.md) —
    mapping `IStringLocalizer`, `IStringLocalizerFactory`, and ResX-based code onto this model.
 9. [Release notes](03-reference/09-release-notes.md) — current publication status, the
-   `1.0.0-preview.1` scope, installation, supported frameworks, and the preview change policy.
+   `1.0.0` stable contract, installation, supported frameworks, and the change policy.
 10. [Known limitations](03-reference/10-known-limitations.md) — the deliberate boundaries of the
     pipeline, providers, store, tooling, AOT (Ahead-of-Time), hosts, and operations, with mitigations.
 11. [API reference guide](03-reference/11-api-reference.md) — how the generated API pages are

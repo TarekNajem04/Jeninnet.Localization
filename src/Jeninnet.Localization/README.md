@@ -14,14 +14,18 @@ Target frameworks: `net10.0` and `net11.0`. See [compatibility and versions](htt
 ## Installation
 
 ```bash
-dotnet add package Jeninnet.Localization --version 1.0.0-preview.3
+dotnet add package Jeninnet.Localization --version 1.0.0
 ```
 
 Then add exactly one message provider, for example:
 
 ```bash
-dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0-preview.3
+dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0
+dotnet add package Microsoft.Extensions.DependencyInjection
 ```
+
+The DI implementation is explicit for console hosts; ASP.NET Core and other hosts usually provide
+it.
 
 ## Registration
 

@@ -47,7 +47,7 @@ Narrative chapters link directly to the member they explain. For example,
 - An assembly with no public API would produce an empty namespace page; the coverage check reports
   missing assemblies, not missing members.
 - The generated reference is not versioned separately. It reflects the current source tree for the
-  `1.0.0-preview.1` release; API baselines are the compatibility gate.
+  `1.0.0` release; API baselines are the compatibility gate.
 
 ## Related documentation
 
