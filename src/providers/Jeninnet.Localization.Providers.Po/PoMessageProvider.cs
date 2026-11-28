@@ -16,7 +16,7 @@ namespace Jeninnet.Localization.Providers.Po;
 /// <remarks>
 /// Architecture decision: per-culture <c>.po</c> files
 /// (<c>{baseDirectory}/{subdirectory}/{culture}.po</c>); the context-key encoding reuses
-///  (<c>context + '\u0004' + key</c>, EOT (End of Transmission), NGettext-compatible); plural-form
+///  (<c>context + '\u0004' + key</c>, EOT (End of Transmission), PO-compatible); plural-form
 /// selection honors the catalog <c>Plural-Forms</c> header where present and the
 /// <see cref="PluralRules"/> engine otherwise. The reader is selected by
 /// <see cref="PoLocalizationOptions.Format"/>: <c>Auto</c> by file extension

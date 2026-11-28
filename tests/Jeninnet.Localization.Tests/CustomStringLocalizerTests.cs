@@ -4,6 +4,9 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -27,7 +30,7 @@ public class CustomStringLocalizerTests {
         var result = localizer["Welcome"];
 
         // Assert
-        Assert.AreEqual("Hello World", result.Value);
+        result.Value.Should().Be("Hello World");
     }
 
     /// <summary>
@@ -42,7 +45,7 @@ public class CustomStringLocalizerTests {
 
         var localizer = factory.Create(typeof(FactoryResource));
 
-        Assert.AreEqual("Hello World", localizer["Welcome"].Value);
+        localizer["Welcome"].Value.Should().Be("Hello World");
     }
 
     /// <summary>
@@ -54,8 +57,8 @@ public class CustomStringLocalizerTests {
 
         var result = localizer["Missing"];
 
-        Assert.AreEqual("[MISSING:Missing]", result.Value);
-        Assert.IsTrue(result.ResourceNotFound);
+        result.Value.Should().Be("[MISSING:Missing]");
+        result.ResourceNotFound.Should().BeTrue();
     }
 
     /// <summary>
@@ -72,8 +75,8 @@ public class CustomStringLocalizerTests {
 
         var result = localizer["Welcome"];
 
-        Assert.AreEqual("Hello World", result.Value);
-        Assert.IsFalse(result.ResourceNotFound);
+        result.Value.Should().Be("Hello World");
+        result.ResourceNotFound.Should().BeFalse();
     }
 
     /// <summary>
@@ -90,7 +93,7 @@ public class CustomStringLocalizerTests {
 
         var exception = act.Should().Throw<InvalidOperationException>().Exception;
 
-        Assert.AreEqual("store failure", exception.Message);
+        exception.Message.Should().Be("store failure");
     }
 
     /// <summary>

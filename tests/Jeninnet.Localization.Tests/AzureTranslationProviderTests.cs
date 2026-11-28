@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -28,8 +30,8 @@ public class AzureTranslationProviderTests {
             request.Headers.GetValues("Ocp-Apim-Subscription-Key").First().Should().Be("test-api-key");
             request.Headers.GetValues("Ocp-Apim-Subscription-Region").First().Should().Be("test-region");
 
-            var content = request.Content;
-            Assert.IsNotNull(content);
+            var content = request.Content!;
+            content.Should().NotBeNull();
             var body = await content.ReadAsStringAsync(cancellationToken);
             body.Should().Contain("\"Text\"");
             body.Should().Contain("Hello world");
@@ -95,7 +97,7 @@ public class AzureTranslationProviderTests {
     public async Task CanonicalLookup_RegionalCulture_IsSentAsTargetAsync() {
         var handler = new MockHttpMessageHandler((request, _) => {
             request.RequestUri!.Query.Should().Contain("to=fr-CA");
-            Assert.IsFalse(request.RequestUri.Query.Contains("from=", StringComparison.Ordinal));
+            request.RequestUri.Query.Contains("from=", StringComparison.Ordinal).Should().BeFalse();
             return Task.FromResult(TranslationResponse(("Allô le monde", "fr-CA")));
         });
 
@@ -156,8 +158,8 @@ public class AzureTranslationProviderTests {
     public async Task MultiKeyLookup_ResolvesBatchInSingleRequestAsync() {
         var requestCount = 0;
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken))!;
+            body.Should().NotBeNull();
             body.Select(static item => item.Text).Should().HaveCount(2);
             body.Select(static item => item.Text).Should().Contain("Hello");
             body.Select(static item => item.Text).Should().Contain("World");
@@ -183,8 +185,8 @@ public class AzureTranslationProviderTests {
     public async Task MultiKeyLookup_CacheMissOnly_AcquiresRemainingAsync() {
         var requestCount = 0;
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken))!;
+            body.Should().NotBeNull();
             requestCount++;
             return TranslationResponse([.. body.Select(static item => (item.Text + "-fr", "fr"))]);
         });
@@ -343,8 +345,8 @@ public class AzureTranslationProviderTests {
         var staleStartedSlot = new[] { new TaskCompletionSource() };
         var firstChunkSlot = new[] { 0 };
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken))!;
+            body.Should().NotBeNull();
             var keys = body.Select(static item => item.Text).ToArray();
             Interlocked.Increment(ref requestCount);
             if(keys.Length == 100 && Interlocked.Exchange(ref firstChunkSlot[0], 1) == 0) {
@@ -465,8 +467,8 @@ public class AzureTranslationProviderTests {
         var provider = CreateProvider(client);
         provider.AcquisitionFailed += (_, _) => failed++;
 
-        await Assert.ThrowsAsync<HttpRequestException>(() =>
-            provider.GetMessageTemplateAsync("Hello world", _french, CancellationToken.None).AsTask());
+        await new System.Func<System.Threading.Tasks.Task>(() =>
+            provider.GetMessageTemplateAsync("Hello world", _french, CancellationToken.None).AsTask()).Should().ThrowAsync<HttpRequestException>();
 
         failed.Should().Be(1);
     }
@@ -485,8 +487,8 @@ public class AzureTranslationProviderTests {
         provider.TranslationAcquired += (_, _) => throw new InvalidOperationException("listener failure");
         provider.AcquisitionFailed += (_, _) => failed++;
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            provider.GetMessageTemplateAsync("Hello world", _french, CancellationToken.None).AsTask());
+        Func<Task> act = () => provider.GetMessageTemplateAsync("Hello world", _french, CancellationToken.None).AsTask();
+        var exception = (await act.Should().ThrowAsync<InvalidOperationException>()).Which;
 
         exception.Message.Should().Be("listener failure");
         failed.Should().Be(0);
@@ -534,8 +536,8 @@ public class AzureTranslationProviderTests {
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() =>
-            provider.GetMessageTemplatesAsync(["Hello"], _french, cts.Token).AsTask());
+        await new System.Func<System.Threading.Tasks.Task>(() =>
+            provider.GetMessageTemplatesAsync(["Hello"], _french, cts.Token).AsTask()).Should().ThrowAsync<OperationCanceledException>();
 
         failed.Should().Be(0);
     }
@@ -550,8 +552,8 @@ public class AzureTranslationProviderTests {
         var requestCount = 0;
         var bodies = new List<string[]>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken))!;
+            body.Should().NotBeNull();
             bodies.Add([.. body.Select(static item => item.Text).Order()]);
             if(requestCount++ == 0) {
                 firstStarted.SetResult();
@@ -589,8 +591,8 @@ public class AzureTranslationProviderTests {
         var requestCount = 0;
         var bodies = new List<string[]>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken))!;
+            body.Should().NotBeNull();
             bodies.Add([.. body.Select(static item => item.Text).Order()]);
             if(requestCount++ == 0) {
                 firstStarted.SetResult();
@@ -627,8 +629,8 @@ public class AzureTranslationProviderTests {
         var requestCount = 0;
         var bodies = new List<string[]>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken))!;
+            body.Should().NotBeNull();
             bodies.Add([.. body.Select(static item => item.Text).Order()]);
             if(requestCount++ == 0) {
                 firstStarted.SetResult();
@@ -668,8 +670,8 @@ public class AzureTranslationProviderTests {
         var requestCount = 0;
         var bodies = new List<string[]>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken))!;
+            body.Should().NotBeNull();
             var texts = body.Select(static item => item.Text).Order().ToArray();
             bodies.Add(texts);
             requestCount++;
@@ -774,8 +776,8 @@ public class AzureTranslationProviderTests {
         using var client = new HttpClient(handler);
         var provider = CreateProvider(client);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() =>
-            provider.GetMessageTemplateAsync("Hello world", _french, CancellationToken.None).AsTask());
+        await new System.Func<System.Threading.Tasks.Task>(() =>
+            provider.GetMessageTemplateAsync("Hello world", _french, CancellationToken.None).AsTask()).Should().ThrowAsync<HttpRequestException>();
     }
 
     /// <summary>
@@ -806,8 +808,8 @@ public class AzureTranslationProviderTests {
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() =>
-            provider.GetMessageTemplatesAsync(["Hello"], _french, cts.Token).AsTask());
+        await new System.Func<System.Threading.Tasks.Task>(() =>
+            provider.GetMessageTemplatesAsync(["Hello"], _french, cts.Token).AsTask()).Should().ThrowAsync<OperationCanceledException>();
     }
 
     /// <summary>
@@ -847,8 +849,8 @@ public class AzureTranslationProviderTests {
         var requestCount = 0;
         var bodies = new List<TranslationRequestBody[]>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken))!;
+            body.Should().NotBeNull();
             bodies.Add(body);
             requestCount++;
             return TranslationResponse([.. body.Select(static item => (item.Text + "-fr", "fr"))]);

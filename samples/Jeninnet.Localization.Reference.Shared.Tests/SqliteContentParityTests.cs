@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Shared.Tests;
 
 /// <summary>
@@ -28,7 +30,7 @@ public sealed class SqliteContentParityTests {
                 var expected = LocalizationContent.TryGetString(cultureCode, key, out var value) ? value : null;
                 var actual = await provider.GetMessageTemplateAsync(key, culture, TestContext.CancellationToken);
 
-                Assert.AreEqual(expected, actual, $"Culture '{cultureCode}', key '{key}'.");
+                actual.Should().Be(expected, $"Culture '{cultureCode}', key '{key}'.");
             }
         }
     }
@@ -44,26 +46,14 @@ public sealed class SqliteContentParityTests {
         var arabic = new CultureInfo("ar");
         var regional = new CultureInfo("ar-SY");
 
-        Assert.IsNotNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, arabic, TestContext.CancellationToken),
-            $"'{ReferenceKeys.DEMO_REGIONAL_NOTE}' must exist in 'ar'.");
-        Assert.IsNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, regional, TestContext.CancellationToken),
-            $"The 'ar-SY' seed intentionally omits '{ReferenceKeys.DEMO_REGIONAL_NOTE}'; the provider must miss exactly so the pipeline can parent-fall back to 'ar'.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, arabic, TestContext.CancellationToken)).Should().NotBeNull($"'{ReferenceKeys.DEMO_REGIONAL_NOTE}' must exist in 'ar'.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, regional, TestContext.CancellationToken)).Should().BeNull($"The 'ar-SY' seed intentionally omits '{ReferenceKeys.DEMO_REGIONAL_NOTE}'; the provider must miss exactly so the pipeline can parent-fall back to 'ar'.");
 
-        Assert.IsNotNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, defaultCulture, TestContext.CancellationToken),
-            $"'{ReferenceKeys.DEMO_SHOWCASE}' must exist in the default culture.");
-        Assert.IsNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, arabic, TestContext.CancellationToken),
-            $"'{ReferenceKeys.DEMO_SHOWCASE}' exists only in the default culture.");
-        Assert.IsNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, regional, TestContext.CancellationToken),
-            $"'{ReferenceKeys.DEMO_SHOWCASE}' exists only in the default culture.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, defaultCulture, TestContext.CancellationToken)).Should().NotBeNull($"'{ReferenceKeys.DEMO_SHOWCASE}' must exist in the default culture.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, arabic, TestContext.CancellationToken)).Should().BeNull($"'{ReferenceKeys.DEMO_SHOWCASE}' exists only in the default culture.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, regional, TestContext.CancellationToken)).Should().BeNull($"'{ReferenceKeys.DEMO_SHOWCASE}' exists only in the default culture.");
 
-        Assert.IsNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_MISSING_EVERYWHERE, arabic, TestContext.CancellationToken),
-            $"'{ReferenceKeys.DEMO_MISSING_EVERYWHERE}' is present in no culture.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_MISSING_EVERYWHERE, arabic, TestContext.CancellationToken)).Should().BeNull($"'{ReferenceKeys.DEMO_MISSING_EVERYWHERE}' is present in no culture.");
     }
 
     /// <summary>
@@ -76,7 +66,7 @@ public sealed class SqliteContentParityTests {
 
         var result = await provider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, new CultureInfo("ar-IQ"), TestContext.CancellationToken);
 
-        Assert.IsNull(result, "The SQLite provider resolves only the exact requested culture; parent fallback belongs to the canonical pipeline.");
+        result.Should().BeNull("The SQLite provider resolves only the exact requested culture; parent fallback belongs to the canonical pipeline.");
     }
 
     /// <summary>
@@ -91,10 +81,7 @@ public sealed class SqliteContentParityTests {
             ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION,
             new CultureInfo("ar-SY"), TestContext.CancellationToken);
 
-        Assert.AreEqual(
-            LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION],
-            regionalDescription,
-            "The stored template must be returned verbatim — never pre-formatted or altered.");
+        regionalDescription.Should().Be(LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION], "The stored template must be returned verbatim — never pre-formatted or altered.");
     }
 
     /// <summary>
@@ -123,7 +110,7 @@ public sealed class SqliteContentParityTests {
         var provider = CreateProvider(connectionString);
         var actual = await provider.GetMessageTemplateAsync(sqlSignificantKey, new CultureInfo("en"), TestContext.CancellationToken);
 
-        Assert.AreEqual(sqlSignificantTemplate, actual, "The production provider must parameterize keys and return values verbatim.");
+        actual.Should().Be(sqlSignificantTemplate, "The production provider must parameterize keys and return values verbatim.");
     }
 
     /// <summary>
@@ -133,11 +120,11 @@ public sealed class SqliteContentParityTests {
     public void DeterministicInitialization_StartsCleanAndSeedsExactlyTheCanonicalRowSet() {
         using var temp = TestPaths.CreateLocalizationDirectory();
         var databasePath = ReferenceSqliteDatabase.GetDatabasePath(temp.Path);
-        Assert.IsFalse(File.Exists(databasePath), "A clean database run must begin with no pre-existing sample database.");
+        File.Exists(databasePath).Should().BeFalse("A clean database run must begin with no pre-existing sample database.");
 
         var connectionString = ReferenceSqliteDatabase.EnsureInitialized(temp.Path);
 
-        Assert.IsTrue(File.Exists(databasePath), "Startup initialization must create the sample database file.");
+        File.Exists(databasePath).Should().BeTrue("Startup initialization must create the sample database file.");
 
         using var connection = new SqliteConnection(connectionString);
         connection.Open();
@@ -146,7 +133,7 @@ public sealed class SqliteContentParityTests {
         var rowCount = (long)command.ExecuteScalar()!;
 
         var expectedRowCount = ReferenceCultures.SupportedCultures.Sum(static culture => LocalizationContent.GetTemplates(culture).Count);
-        Assert.AreEqual(expectedRowCount, rowCount, "The seed must contain exactly the canonical per-culture rows.");
+        rowCount.Should().Be(expectedRowCount, "The seed must contain exactly the canonical per-culture rows.");
     }
 
     /// <summary>
@@ -173,7 +160,7 @@ public sealed class SqliteContentParityTests {
         after.Open();
         using var staleCheck = after.CreateCommand();
         staleCheck.CommandText = "SELECT COUNT(*) FROM LocalizationMessages WHERE MessageKey = 'stale.key'";
-        Assert.AreEqual(0L, (long)staleCheck.ExecuteScalar()!, "Re-initialization must refresh the rows so stale content cannot silently alter the sample's behavior.");
+        ((long)staleCheck.ExecuteScalar()!).Should().Be(0L, "Re-initialization must refresh the rows so stale content cannot silently alter the sample's behavior.");
     }
 
     /// <summary>
@@ -186,14 +173,12 @@ public sealed class SqliteContentParityTests {
 
         ReferenceSqliteDatabase.Reset(temp.Path);
 
-        Assert.IsFalse(File.Exists(ReferenceSqliteDatabase.GetDatabasePath(temp.Path)), "Reset must delete the database file.");
+        File.Exists(ReferenceSqliteDatabase.GetDatabasePath(temp.Path)).Should().BeFalse("Reset must delete the database file.");
 
         var recreated = ReferenceSqliteDatabase.EnsureInitialized(temp.Path);
         var provider = CreateProvider(recreated);
 
-        Assert.AreEqual(
-            LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE],
-            await provider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, new CultureInfo("ar"), TestContext.CancellationToken));
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, new CultureInfo("ar"), TestContext.CancellationToken)).Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE]);
     }
 
     /// <summary>

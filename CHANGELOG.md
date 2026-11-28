@@ -6,6 +6,21 @@ The format is inspired by Keep a Changelog. `1.0.0-preview.1` is the first publi
 
 ## [Unreleased]
 
+### Changed
+
+- Analyzer setup: `Roslynator.Analyzers`, `Roslynator.CodeAnalysis.Analyzers`, and
+  `Roslynator.Formatting.Analyzers` are pinned to `5.0.1` in `Directory.Packages.props` and applied
+  centrally to every C# project through `Directory.Build.props` with `PrivateAssets="all"`. The
+  existing `RCSxxxx` configuration is now live and the build, style, analyzer, and format gates are
+  green.
+- Test assertions: every `Microsoft.VisualStudio.TestTools.UnitTesting.Assert` call has been
+  replaced with the `Jeninnet.Assertions` `1.2.0` fluent `Should()` API. The
+  `Jeninnet.Assertions.Analyzer` migration analyzer is referenced centrally for test projects.
+  Runtime test skips use `AssertInconclusiveException` directly because it is a runner outcome, not
+  an assertion.
+- Public documentation: the EN/AR introductions now describe the library's scope and non-goals
+  without an approach-comparison table, peer names, rankings, or competitive claims.
+
 ## [1.0.0-preview.3] - 2026-11-23
 
 ### Changed (breaking — preview scope)

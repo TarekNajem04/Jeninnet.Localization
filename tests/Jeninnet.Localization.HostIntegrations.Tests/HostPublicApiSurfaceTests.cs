@@ -50,8 +50,7 @@ public class HostPublicApiSurfaceTests {
     [TestMethod]
     public void HostPublicApiBaselines_RegenerateWhenRequested() {
         if(Environment.GetEnvironmentVariable("JENINNET_API_REGEN") != "1") {
-            Assert.Inconclusive("set JENINNET_API_REGEN=1 to regenerate the host API baseline files");
-            return;
+            throw new AssertInconclusiveException("set JENINNET_API_REGEN=1 to regenerate the host API baseline files");
         }
 
         foreach(var assemblyName in _assemblies) {
@@ -59,7 +58,9 @@ public class HostPublicApiSurfaceTests {
             var lines = new[] { $"// Public API baseline for {assemblyName} ({framework})." }
                 .Concat(DumpAssembly(assemblyName));
             Directory.CreateDirectory(BaselineDirectory);
-            File.WriteAllLines(Path.Combine(BaselineDirectory, assemblyName + ".Api.txt"), lines);
+            var path = Path.Combine(BaselineDirectory, assemblyName + ".Api.txt");
+            File.WriteAllLines(path, lines);
+            File.Exists(path).Should().BeTrue($"the regenerated baseline for {assemblyName} must be written to disk");
         }
     }
 

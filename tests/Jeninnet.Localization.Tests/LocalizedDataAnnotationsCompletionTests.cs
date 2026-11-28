@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -86,8 +88,8 @@ public class LocalizedDataAnnotationsCompletionTests {
             var result = attribute.GetValidationResult(value, context);
 
             result.Should().NotBeNull($"{attribute.GetType().Name} must fail when the key is missing");
-            Assert.IsNotNull(result);
-            result.ErrorMessage.Should().Be("[MISSING:Unknown.Key]",
+            result.Should().NotBeNull();
+            result!.ErrorMessage.Should().Be("[MISSING:Unknown.Key]",
                 $"{attribute.GetType().Name} must surface the missing-key marker");
         }
     });
@@ -150,8 +152,8 @@ public class LocalizedDataAnnotationsCompletionTests {
             "the framework default list includes .png");
 
         var result = attribute.GetValidationResult("file.txt", context);
-        Assert.IsNotNull(result);
-        result.ErrorMessage.Should().Be("Only accept .png, .jpg, .jpeg, .gif files.",
+        result.Should().NotBeNull();
+        result!.ErrorMessage.Should().Be("Only accept .png, .jpg, .jpeg, .gif files.",
             "the unset Extensions value must surface the framework default extension list");
     });
 
@@ -173,8 +175,8 @@ public class LocalizedDataAnnotationsCompletionTests {
         attribute.GetValidationResult(null, context).Should().Be(ValidationResult.Success,
             "a null value is valid for FileExtensions");
         var empty = attribute.GetValidationResult("", context);
-        Assert.IsNotNull(empty);
-        empty.ErrorMessage.Should().Be("Only accept .png, .jpg files.",
+        empty.Should().NotBeNull();
+        empty!.ErrorMessage.Should().Be("Only accept .png, .jpg files.",
             "an empty value is invalid for FileExtensions and must be localized");
     });
 
@@ -198,8 +200,8 @@ public class LocalizedDataAnnotationsCompletionTests {
         var frameworkDisplay = frameworkMessage[(frameworkMessage.LastIndexOf(':') + 1)..].Trim();
 
         var result = attribute.GetValidationResult("file.gif", context);
-        Assert.IsNotNull(result);
-        result.ErrorMessage.Should().Be("Only accept " + frameworkDisplay + " files.",
+        result.Should().NotBeNull();
+        result!.ErrorMessage.Should().Be("Only accept " + frameworkDisplay + " files.",
             "the localized format argument must match the extension list displayed by the framework attribute");
     });
 
@@ -223,8 +225,8 @@ public class LocalizedDataAnnotationsCompletionTests {
                 var attribute = new LocalizedFileExtensionsAttribute("FileExt.Error") { Extensions = "png,jpg" };
                 var context = new ValidationContext(new FileExtensionsModel(), provider, null);
                 var result = attribute.GetValidationResult("file.gif", context);
-                Assert.IsNotNull(result);
-                message = result.ErrorMessage;
+                result.Should().NotBeNull();
+                message = result!.ErrorMessage;
             });
             return message;
         }
@@ -329,8 +331,8 @@ public class LocalizedDataAnnotationsCompletionTests {
                 var attribute = new LocalizedCreditCardAttribute("CreditCard.Error");
                 var context = new ValidationContext(new CreditCardModel(), provider, null);
                 var result = attribute.GetValidationResult("not-a-card", context);
-                Assert.IsNotNull(result);
-                message = result.ErrorMessage;
+                result.Should().NotBeNull();
+                message = result!.ErrorMessage;
             });
             return message;
         }

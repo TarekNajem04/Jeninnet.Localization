@@ -4,6 +4,9 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -130,8 +133,8 @@ public class AzureTranslationResilienceTests {
         // Two consecutive transient failures trip the breaker (no retries configured).
         async Task FailAAsync() => await provider.GetMessageTemplateAsync("outage-a", _french, CancellationToken.None);
         async Task FailBAsync() => await provider.GetMessageTemplateAsync("outage-b", _french, CancellationToken.None);
-        await Assert.ThrowsAsync<HttpRequestException>(FailAAsync);
-        await Assert.ThrowsAsync<HttpRequestException>(FailBAsync);
+        await ((Func<Task>)FailAAsync).Should().ThrowAsync<HttpRequestException>();
+        await ((Func<Task>)FailBAsync).Should().ThrowAsync<HttpRequestException>();
         requestCount.Should().Be(2);
 
         // While open, acquisitions fail fast without an HTTP request.
@@ -143,7 +146,7 @@ public class AzureTranslationResilienceTests {
         // After the open duration, exactly one half-open probe is admitted; its failure re-opens.
         clock.Advance(TimeSpan.FromSeconds(6));
         async Task ProbeAsync() => await provider.GetMessageTemplateAsync("outage-d", _french, CancellationToken.None);
-        await Assert.ThrowsAsync<HttpRequestException>(ProbeAsync);
+        await ((Func<Task>)ProbeAsync).Should().ThrowAsync<HttpRequestException>();
         requestCount.Should().Be(3, "the half-open probe is counted as one HTTP request");
 
         async Task RejectedAgainAsync() => await provider.GetMessageTemplateAsync("outage-e", _french, CancellationToken.None);
@@ -179,8 +182,8 @@ public class AzureTranslationResilienceTests {
 
         async Task FailAAsync() => await provider.GetMessageTemplateAsync("recover-a", _french, CancellationToken.None);
         async Task FailBAsync() => await provider.GetMessageTemplateAsync("recover-b", _french, CancellationToken.None);
-        await Assert.ThrowsAsync<HttpRequestException>(FailAAsync);
-        await Assert.ThrowsAsync<HttpRequestException>(FailBAsync);
+        await ((Func<Task>)FailAAsync).Should().ThrowAsync<HttpRequestException>();
+        await ((Func<Task>)FailBAsync).Should().ThrowAsync<HttpRequestException>();
 
         async Task RejectedAsync() => await provider.GetMessageTemplateAsync("recover-c", _french, CancellationToken.None);
         await ((Func<Task>)RejectedAsync).Should().ThrowAsync<BrokenCircuitException>();
@@ -245,10 +248,10 @@ public class AzureTranslationResilienceTests {
         async Task FailAAsync() => await provider.GetMessageTemplateAsync("reset-a", _french, CancellationToken.None);
         async Task FailCAsync() => await provider.GetMessageTemplateAsync("reset-c", _french, CancellationToken.None);
         async Task FailDAsync() => await provider.GetMessageTemplateAsync("reset-d", _french, CancellationToken.None);
-        await Assert.ThrowsAsync<HttpRequestException>(FailAAsync);
+        await ((Func<Task>)FailAAsync).Should().ThrowAsync<HttpRequestException>();
         (await provider.GetMessageTemplateAsync("reset-b", _french, CancellationToken.None)).Should().Be("ok");
-        await Assert.ThrowsAsync<HttpRequestException>(FailCAsync);
-        await Assert.ThrowsAsync<HttpRequestException>(FailDAsync);
+        await ((Func<Task>)FailCAsync).Should().ThrowAsync<HttpRequestException>();
+        await ((Func<Task>)FailDAsync).Should().ThrowAsync<HttpRequestException>();
 
         async Task RejectedAsync() => await provider.GetMessageTemplateAsync("reset-e", _french, CancellationToken.None);
         await ((Func<Task>)RejectedAsync).Should().ThrowAsync<BrokenCircuitException>(
@@ -283,7 +286,7 @@ public class AzureTranslationResilienceTests {
         });
 
         async Task FailAAsync() => await provider.GetMessageTemplateAsync("probe-a", _french, CancellationToken.None);
-        await Assert.ThrowsAsync<HttpRequestException>(FailAAsync);
+        await ((Func<Task>)FailAAsync).Should().ThrowAsync<HttpRequestException>();
 
         clock.Advance(TimeSpan.FromSeconds(6));
         var probe = provider.GetMessageTemplateAsync("probe-b", _french, CancellationToken.None).AsTask();
@@ -295,7 +298,7 @@ public class AzureTranslationResilienceTests {
         requestCount.Should().Be(2);
 
         releaseProbe.SetResult();
-        await Assert.ThrowsAsync<HttpRequestException>(() => probe);
+        await new System.Func<System.Threading.Tasks.Task>(() => probe).Should().ThrowAsync<HttpRequestException>();
         requestCount.Should().Be(2);
     }
 
@@ -310,8 +313,8 @@ public class AzureTranslationResilienceTests {
         var start = clock.GetUtcNow();
         var hits = new List<DateTimeOffset>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken))!;
+            body.Should().NotBeNull();
             lock(hits) {
                 hits.Add(clock.GetUtcNow());
             }

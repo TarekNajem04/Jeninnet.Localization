@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests.Performance;
 
 /// <summary>
@@ -50,8 +52,8 @@ public class PerformanceEvidenceTests {
         Emit("ENV currentCulture=" + CultureInfo.CurrentCulture.Name + " currentUICulture=" + CultureInfo.CurrentUICulture.Name);
         Emit("ENV stopwatchHighRes=" + Stopwatch.IsHighResolution.ToString() + " frequencyHz=" + Stopwatch.Frequency.ToString(CultureInfo.InvariantCulture));
 
-        Assert.IsFalse(string.IsNullOrEmpty(RuntimeInformation.FrameworkDescription), "the environment snapshot must record the runtime");
-        Assert.IsTrue(Stopwatch.IsHighResolution, "the harness requires a high-resolution monotonic timer");
+        string.IsNullOrEmpty(RuntimeInformation.FrameworkDescription).Should().BeFalse("the environment snapshot must record the runtime");
+        Stopwatch.IsHighResolution.Should().BeTrue("the harness requires a high-resolution monotonic timer");
     }
 
     /// <summary>
@@ -79,10 +81,10 @@ public class PerformanceEvidenceTests {
         var localizerValue = await localizer.LocalizeAsync(presentKey, _noParameters, culture, CancellationToken.None);
         var missingValue = await localizer.LocalizeAsync(missingKey, _noParameters, culture, CancellationToken.None);
         var fallbackValue = await localizer.LocalizeAsync(presentKey, _noParameters, requestCulture, CancellationToken.None);
-        Assert.AreEqual(expectedTemplate, directValue, "the provider-direct measurement must exercise a present key");
-        Assert.AreEqual(expectedTemplate, localizerValue, "the core localizer measurement must exercise a present key");
-        Assert.IsNull(missingValue, "the missing-key measurement must exercise a genuine miss");
-        Assert.AreEqual(expectedTemplate, fallbackValue, "the fallback measurement must resolve through the default culture");
+        directValue.Should().Be(expectedTemplate, "the provider-direct measurement must exercise a present key");
+        localizerValue.Should().Be(expectedTemplate, "the core localizer measurement must exercise a present key");
+        missingValue.Should().BeNull("the missing-key measurement must exercise a genuine miss");
+        fallbackValue.Should().Be(expectedTemplate, "the fallback measurement must resolve through the default culture");
 
         var providerDirect = await MeasureAsync(
             TIME_BLOCKS,
@@ -129,7 +131,7 @@ public class PerformanceEvidenceTests {
                 var jsonPath = Path.Combine(scratchRoot, "messages-" + sizeLabel + ".json");
                 await File.WriteAllTextAsync(jsonPath, JsonSerializer.Serialize(items), TestContext?.CancellationToken ?? CancellationToken.None);
                 var jsonProbe = await new JsonMessageProvider(jsonPath).GetMessageTemplateAsync(firstKey, culture, CancellationToken.None);
-                Assert.AreEqual(TemplateFor(0), jsonProbe, "the JSON initialization measurement must resolve seeded data");
+                jsonProbe.Should().Be(TemplateFor(0), "the JSON initialization measurement must resolve seeded data");
                 var jsonInit = await MeasureAsync(
                     INIT_BLOCKS,
                     1,
@@ -143,7 +145,7 @@ public class PerformanceEvidenceTests {
                 var xmlPath = Path.Combine(scratchRoot, "messages-" + sizeLabel + ".xml");
                 WriteXmlFixture(xmlPath, items);
                 var xmlProbe = await new XmlMessageProvider(xmlPath).GetMessageTemplateAsync(firstKey, culture, CancellationToken.None);
-                Assert.AreEqual(TemplateFor(0), xmlProbe, "the XML initialization measurement must resolve seeded data");
+                xmlProbe.Should().Be(TemplateFor(0), "the XML initialization measurement must resolve seeded data");
                 var xmlInit = await MeasureAsync(
                     INIT_BLOCKS,
                     1,
@@ -185,8 +187,8 @@ public class PerformanceEvidenceTests {
 
                 var jsonValue = await jsonProvider.GetMessageTemplateAsync(key, culture, CancellationToken.None);
                 var xmlValue = await xmlProvider.GetMessageTemplateAsync(key, culture, CancellationToken.None);
-                Assert.AreEqual(TemplateFor(size / 2), jsonValue, "the JSON steady-state measurement must resolve seeded data");
-                Assert.AreEqual(TemplateFor(size / 2), xmlValue, "the XML steady-state measurement must resolve seeded data");
+                jsonValue.Should().Be(TemplateFor(size / 2), "the JSON steady-state measurement must resolve seeded data");
+                xmlValue.Should().Be(TemplateFor(size / 2), "the XML steady-state measurement must resolve seeded data");
 
                 var jsonSteady = await MeasureAsync(
                     TIME_BLOCKS,
@@ -221,7 +223,7 @@ public class PerformanceEvidenceTests {
         var culture = new CultureInfo("en");
 
         var greetingValue = await provider.GetMessageTemplateAsync(key, culture, CancellationToken.None);
-        Assert.IsNotNull(greetingValue, "the RESX measurement must resolve the embedded Greeting value for the exact culture");
+        greetingValue.Should().NotBeNull("the RESX measurement must resolve the embedded Greeting value for the exact culture");
 
         var keyCount = 0;
         var manager = new ResourceManager(options.BaseName, options.ResourceAssembly);
@@ -266,7 +268,7 @@ public class PerformanceEvidenceTests {
 
             var localizer = factory.Create(resourceSet, "performance");
             var key = KeyFor(keyCount / 2);
-            Assert.AreEqual(TemplateFor(keyCount / 2), localizer[key].Value, "the store bridge lookup must resolve seeded data");
+            localizer[key].Value.Should().Be(TemplateFor(keyCount / 2), "the store bridge lookup must resolve seeded data");
             var lookup = Measure(
                 TIME_BLOCKS,
                 OPS_BRIDGE_LOOKUP,
@@ -298,7 +300,7 @@ public class PerformanceEvidenceTests {
         var culture = new CultureInfo("en");
 
         var seededValue = await provider.GetMessageTemplateAsync(key, culture, CancellationToken.None);
-        Assert.AreEqual(TemplateFor(keyCount / 2), seededValue, "the SQLite measurement must resolve seeded data through the real database path");
+        seededValue.Should().Be(TemplateFor(keyCount / 2), "the SQLite measurement must resolve seeded data through the real database path");
 
         var result = await MeasureAsync(
             INIT_BLOCKS,
@@ -825,10 +827,10 @@ public class PerformanceEvidenceTests {
     /// Asserts measurement valid.
     /// </summary>
     /// <param name="measurement">The measurement.</param>
-    private static void AssertMeasurementValid(Measurement measurement) =>
-        Assert.IsTrue(
-            double.IsFinite(measurement.MedianNs) && measurement.MedianNs > 0,
-            "a performance measurement must contain positive finite samples; the harness or environment is broken");
+    private static void AssertMeasurementValid(Measurement measurement) {
+        double.IsFinite(measurement.MedianNs).Should().BeTrue("a performance measurement must contain positive finite samples; the harness or environment is broken");
+        measurement.MedianNs.Should().BeGreaterThan(0, "a performance measurement must contain positive finite samples; the harness or environment is broken");
+    }
 
     /// <summary>
     /// Represents a measurement.

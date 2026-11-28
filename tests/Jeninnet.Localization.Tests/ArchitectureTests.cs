@@ -4,6 +4,7 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+using Jeninnet.Assertions;
 using DeepLProvider = Jeninnet.Localization.Translation.DeepL.DeepLTranslationProvider;
 
 namespace Jeninnet.Localization.Tests;
@@ -226,13 +227,11 @@ public class ArchitectureTests {
         }
 
         foreach(var csproj in Directory.EnumerateFiles(_repoRoot.Value, "*.csproj", SearchOption.AllDirectories)) {
-            Assert.IsFalse(File.ReadAllText(csproj).Contains("Scrutor", StringComparison.Ordinal), $"{csproj} must not declare Scrutor");
+            File.ReadAllText(csproj).Contains("Scrutor", StringComparison.Ordinal).Should().BeFalse($"{csproj} must not declare Scrutor");
         }
 
-        Assert.IsFalse(
-            File.ReadAllText(Path.Combine(_repoRoot.Value, "Directory.Packages.props"))
-                .Contains("Scrutor", StringComparison.Ordinal),
-            "Scrutor must not remain in central package metadata");
+        File.ReadAllText(Path.Combine(_repoRoot.Value, "Directory.Packages.props"))
+                .Contains("Scrutor", StringComparison.Ordinal).Should().BeFalse("Scrutor must not remain in central package metadata");
     }
 
     /// <summary>
@@ -878,7 +877,7 @@ public class ArchitectureTests {
         var cycle = FindFirstDependencyCycle(LocalReferenceGraph(_expectedLibraryAssemblies));
 
         var cycleDescription = cycle is null ? "none" : string.Join(" → ", cycle);
-        Assert.IsNull(cycle, $"[Architecture] dependency cycle detected: {cycleDescription}");
+        cycle.Should().BeNull($"[Architecture] dependency cycle detected: {cycleDescription}");
     }
 
     // =====================================================================
@@ -933,8 +932,8 @@ public class ArchitectureTests {
 
         var cycle = FindFirstDependencyCycle(graph);
 
-        Assert.IsNotNull(cycle, "[Architecture] a deliberate two-node cycle must be detected");
-        cycle.Length.Should().Be(3, "[Architecture] the detected cycle must span Json → Xml → Json");
+        cycle.Should().NotBeNull("[Architecture] a deliberate two-node cycle must be detected");
+        cycle!.Length.Should().Be(3, "[Architecture] the detected cycle must span Json → Xml → Json");
     }
 
     /// <summary>
@@ -949,7 +948,7 @@ public class ArchitectureTests {
 
         var cycle = FindFirstDependencyCycle(graph);
 
-        Assert.IsNull(cycle, "[Architecture] a DAG must not report a cycle");
+        cycle.Should().BeNull("[Architecture] a DAG must not report a cycle");
     }
 
     /// <summary>
@@ -980,7 +979,7 @@ public class ArchitectureTests {
 
         var cycle = FindFirstDependencyCycle(graph);
 
-        Assert.IsNotNull(cycle, "[Architecture] a self-reference is a cycle and must be detected (self-reference was previously guarded separately)");
+        cycle.Should().NotBeNull("[Architecture] a self-reference is a cycle and must be detected (self-reference was previously guarded separately)");
     }
 
     // =====================================================================

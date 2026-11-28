@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -26,8 +28,8 @@ public class GoogleTranslationProviderTests {
                 "https://translation.googleapis.com/language/translate/v2?key=test-api-key");
             request.RequestUri.Query.Should().Contain("key=test-api-key");
 
-            var body = await request.Content!.ReadFromJsonAsync<TranslateRequest>(cancellationToken: cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslateRequest>(cancellationToken: cancellationToken))!;
+            body.Should().NotBeNull();
             body.Q.Should().Be("Hello world");
             body.Target.Should().Be("fr");
             body.Format.Should().Be("text");
@@ -88,8 +90,8 @@ public class GoogleTranslationProviderTests {
     [TestMethod]
     public async Task CanonicalLookup_RegionalCulture_IsSentAsTargetAsync() {
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslateRequest>(cancellationToken: cancellationToken);
-            body!.Target.Should().Be("fr-CA");
+            var body = (await request.Content!.ReadFromJsonAsync<TranslateRequest>(cancellationToken: cancellationToken))!;
+            body.Target.Should().Be("fr-CA");
             return TranslateResponse(("Allô le monde", "fr-CA"));
         });
 
@@ -186,8 +188,8 @@ public class GoogleTranslationProviderTests {
     [TestMethod]
     public async Task CanonicalLookup_SourceLanguageIsNotSent_ServiceAutoDetectsAsync() {
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslateRequest>(cancellationToken: cancellationToken);
-            body!.Source.Should().BeNull();
+            var body = (await request.Content!.ReadFromJsonAsync<TranslateRequest>(cancellationToken: cancellationToken))!;
+            body.Source.Should().BeNull();
             return TranslateResponse(("Bonjour", "fr"));
         });
 

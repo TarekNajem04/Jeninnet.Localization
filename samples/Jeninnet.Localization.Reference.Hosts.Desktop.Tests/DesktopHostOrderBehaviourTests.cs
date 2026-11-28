@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Hosts.Desktop.Tests;
 
 /// <summary>
@@ -22,12 +24,12 @@ public sealed class DesktopHostOrderBehaviourTests {
     public void PlacingAnOrder_ThroughTheSharedService_ReturnsTheCanonicalConfirmation() {
         var result = OrderService.PlaceOrder(new CreateOrderRequest { BookId = "book-001", Quantity = 2 });
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.IsNotNull(result.Order);
-        Assert.HasCount(1, result.Order.Items);
-        Assert.AreEqual("book-001", result.Order.Items[0].BookId);
-        Assert.AreEqual(2, result.Order.Items[0].Quantity);
-        Assert.AreEqual(39.98m, result.Order.Total);
+        result.Succeeded.Should().BeTrue();
+        result.Order.Should().NotBeNull();
+        result.Order!.Items.Should().HaveCount(1);
+        result.Order.Items[0].BookId.Should().Be("book-001");
+        result.Order.Items[0].Quantity.Should().Be(2);
+        result.Order.Total.Should().Be(39.98m);
     }
 
     /// <summary>
@@ -51,15 +53,15 @@ public sealed class DesktopHostOrderBehaviourTests {
 
             var isValid = Validator.TryValidateObject(request, validationContext, results, validateAllProperties: true);
 
-            Assert.IsFalse(isValid);
-            Assert.HasCount(1, results);
-            Assert.IsNotNull(results[0].ErrorMessage);
+            isValid.Should().BeFalse();
+            results.Should().HaveCount(1);
+            results[0].ErrorMessage.Should().NotBeNull();
             var expected = string.Format(
                 CultureInfo.CurrentCulture,
                 LocalizationContent.GetTemplates("ar")[ReferenceKeys.QUANTITY_RANGE_VALIDATION],
                 OrderLimits.MIN_QUANTITY,
                 OrderLimits.MAX_QUANTITY);
-            Assert.AreEqual(expected, results[0].ErrorMessage);
+            results[0].ErrorMessage.Should().Be(expected);
         }
         finally {
             CultureInfo.CurrentCulture = originalCulture;
@@ -84,17 +86,14 @@ public sealed class DesktopHostOrderBehaviourTests {
                 var message = await messageLocalizer.LocalizeAsync(
                     ReferenceKeys.CATALOG_HEADING,
                     new Dictionary<string, object?>(), TestContext.CancellationToken);
-                Assert.AreEqual(
-                    LocalizationContent.GetTemplates("ar")[ReferenceKeys.CATALOG_HEADING],
-                    message,
-                    host);
+                message.Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.CATALOG_HEADING], host);
             }
         }
         finally {
             CultureInfo.CurrentUICulture = originalUiCulture;
         }
 
-        Assert.AreEqual(originalUiCulture, CultureInfo.CurrentUICulture);
+        CultureInfo.CurrentUICulture.Should().Be(originalUiCulture);
     }
 
     /// <summary>
@@ -112,9 +111,9 @@ public sealed class DesktopHostOrderBehaviourTests {
                 var messageLocalizer = services.GetRequiredService<IMessageLocalizer>();
 
                 var result = OrderService.PlaceOrder(new CreateOrderRequest { BookId = "book-001", Quantity = 2 });
-                Assert.IsTrue(result.Succeeded, host);
-                Assert.IsNotNull(result.Order, host);
-                var order = result.Order;
+                result.Succeeded.Should().BeTrue(host);
+                result.Order.Should().NotBeNull(host);
+                var order = result.Order!;
 
                 var localizedMessage = await messageLocalizer.LocalizeAsync(
                     ReferenceKeys.ORDER_PLACED_MESSAGE,
@@ -123,7 +122,7 @@ public sealed class DesktopHostOrderBehaviourTests {
                         ["1"] = order.Items.Sum(static item => item.Quantity),
                         ["2"] = order.Total
                     }, TestContext.CancellationToken);
-                Assert.IsNotNull(localizedMessage, host);
+                localizedMessage.Should().NotBeNull(host);
                 var message = localizedMessage;
 
                 CultureInfo.CurrentUICulture = new CultureInfo("en");
@@ -134,18 +133,18 @@ public sealed class DesktopHostOrderBehaviourTests {
                         ["1"] = order.Items.Sum(static item => item.Quantity),
                         ["2"] = order.Total
                     }, TestContext.CancellationToken);
-                Assert.IsNotNull(localizedEnglishMessage, host);
+                localizedEnglishMessage.Should().NotBeNull(host);
                 var englishMessage = localizedEnglishMessage;
 
-                Assert.Contains(order.Id, message, host);
-                Assert.AreNotEqual(englishMessage, message, host);
+                message.Should().Contain(order.Id, host);
+                message.Should().NotBe(englishMessage, host);
             }
         }
         finally {
             CultureInfo.CurrentUICulture = originalUiCulture;
         }
 
-        Assert.AreEqual(originalUiCulture, CultureInfo.CurrentUICulture);
+        CultureInfo.CurrentUICulture.Should().Be(originalUiCulture);
     }
 
     /// <summary>
@@ -162,22 +161,22 @@ public sealed class DesktopHostOrderBehaviourTests {
         var originalUiCulture = CultureInfo.CurrentUICulture;
         try {
             viewModel.CurrentCulture = "en";
-            Assert.AreEqual(System.Windows.FlowDirection.LeftToRight, viewModel.FlowDirection);
+            viewModel.FlowDirection.Should().Be(System.Windows.FlowDirection.LeftToRight);
             viewModel.SelectedBook = viewModel.Books[0];
             viewModel.Quantity = 2;
             await viewModel.PlaceOrderAsync();
 
             var englishMessage = viewModel.Message;
-            Assert.IsNotNull(englishMessage);
-            Assert.Contains("ORD-", englishMessage);
+            englishMessage.Should().NotBeNull();
+            englishMessage.Should().Contain("ORD-");
 
             viewModel.CurrentCulture = "ar";
-            Assert.AreEqual(System.Windows.FlowDirection.RightToLeft, viewModel.FlowDirection);
+            viewModel.FlowDirection.Should().Be(System.Windows.FlowDirection.RightToLeft);
 
             var arabicMessage = viewModel.Message;
-            Assert.IsNotNull(arabicMessage);
-            Assert.Contains("ORD-", arabicMessage);
-            Assert.AreNotEqual(englishMessage, arabicMessage);
+            arabicMessage.Should().NotBeNull();
+            arabicMessage.Should().Contain("ORD-");
+            arabicMessage.Should().NotBe(englishMessage);
         }
         finally {
             CultureInfo.CurrentCulture = originalCulture;

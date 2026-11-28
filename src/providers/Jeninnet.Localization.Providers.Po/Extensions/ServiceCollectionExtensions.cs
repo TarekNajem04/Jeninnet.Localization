@@ -99,7 +99,7 @@ public static class ServiceCollectionExtensions {
 
     /// <summary>
     /// Registers PO localization providers for multiple cultures using a custom
-    /// <see cref="IPoFileLocationProvider"/> (OrchardCore location-provider SPI idea).
+    /// <see cref="IPoFileLocationProvider"/> (custom location-provider SPI).
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="locationProvider">The location provider resolving per-culture PO paths.</param>

@@ -181,18 +181,13 @@ public sealed partial class IcuMessageFormatter(IMessageFormatter? inner = null)
             throw new FormatException($"ICU argument '{{{name}}}' must be a date value (DateTime, DateTimeOffset, DateOnly) for 'date' formatting.");
         }
 
-        string pattern;
-        if(format.Skeleton is not null) {
-            pattern = SkeletonDatePattern(value, format, name, culture);
-        } else {
-            var formatString = format.Style switch {
+        var pattern = format.Skeleton is not null
+            ? SkeletonDatePattern(value, format, name, culture)
+            : format.Style switch {
                 null or "short" => "d",
                 "medium" or "long" or "full" => "D",
                 _ => throw new FormatException($"ICU argument '{{{name}}}' has an unsupported date style '{format.Style}'. Supported styles: short, medium, long, full (or a '::' skeleton)."),
             };
-            pattern = formatString;
-        }
-
         builder.Append(((IFormattable)value).ToString(pattern, culture) ?? string.Empty);
     }
 
@@ -251,18 +246,13 @@ public sealed partial class IcuMessageFormatter(IMessageFormatter? inner = null)
             throw new FormatException($"ICU argument '{{{name}}}' must be a time value (DateTime, DateTimeOffset, TimeOnly) for 'time' formatting.");
         }
 
-        string pattern;
-        if(format.Skeleton is not null) {
-            pattern = SkeletonTimePattern(value, format, name, culture);
-        } else {
-            var formatString = format.Style switch {
+        var pattern = format.Skeleton is not null
+            ? SkeletonTimePattern(value, format, name, culture)
+            : format.Style switch {
                 null or "short" => "t",
                 "medium" or "long" or "full" => "T",
                 _ => throw new FormatException($"ICU argument '{{{name}}}' has an unsupported time style '{format.Style}'. Supported styles: short, medium, long, full (or a '::' skeleton)."),
             };
-            pattern = formatString;
-        }
-
         builder.Append(((IFormattable)value).ToString(pattern, culture) ?? string.Empty);
     }
 

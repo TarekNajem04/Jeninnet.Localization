@@ -19,7 +19,7 @@ public class HostIntegrationTests {
     [DoNotParallelize]
     public async Task MauiRegistration_ResolvesServiceAndRtlDirectionAsync() {
         var store = new MauiFakeCultureStore();
-        using var provider = new ServiceCollection()
+        await using var provider = new ServiceCollection()
             .AddSingleton<MauiHostCultureStore>(store)
             .AddMauiLocalization(options => options.SupportedCultures.Add("ar"))
             .BuildServiceProvider();
@@ -39,7 +39,7 @@ public class HostIntegrationTests {
     [DoNotParallelize]
     public async Task WinUiRegistration_ResolvesServiceAndRtlDirectionAsync() {
         var store = new WinUiFakeCultureStore();
-        using var provider = new ServiceCollection()
+        await using var provider = new ServiceCollection()
             .AddSingleton<WinUiHostCultureStore>(store)
             .AddWinUiLocalization(options => options.SupportedCultures.Add("ar"))
             .BuildServiceProvider();

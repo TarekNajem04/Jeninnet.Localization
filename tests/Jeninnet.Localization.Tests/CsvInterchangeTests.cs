@@ -352,8 +352,8 @@ public sealed class CsvInterchangeTests {
         };
 
         foreach(var (text, expected) in cases) {
-            var exception = Assert.ThrowsExactly<CsvInterchangeException>(
-                () => CsvCatalogInterchange.ParseDocument(text, "broken.csv"));
+            Action act = () => CsvCatalogInterchange.ParseDocument(text, "broken.csv");
+            var exception = act.Should().ThrowExactly<CsvInterchangeException>().Which;
             exception.Message.Should().Contain(expected);
             exception.FilePath.Should().Be("broken.csv");
         }
@@ -395,8 +395,8 @@ public sealed class CsvInterchangeTests {
             File.WriteAllText(sourcePath, "{ not json", new UTF8Encoding(false));
             File.WriteAllText(csvPath, CsvRows(("Hello", "Hello", "Bonjour")), new UTF8Encoding(true));
 
-            var exception = Assert.ThrowsExactly<CsvInterchangeException>(
-                () => CsvCatalogInterchange.ImportCatalogFiles(csvPath, sourcePath, targetPath, "en", "ar"));
+            Action act = () => CsvCatalogInterchange.ImportCatalogFiles(csvPath, sourcePath, targetPath, "en", "ar");
+            var exception = act.Should().ThrowExactly<CsvInterchangeException>().Which;
 
             exception.FilePath.Should().Be(sourcePath, "the shared codec failure is wrapped into the public CSV exception");
             exception.Message.Should().Contain("Malformed JSON catalog");
@@ -420,8 +420,8 @@ public sealed class CsvInterchangeTests {
                 stream.SetLength(70L * 1024 * 1024);
             }
 
-            var exception = Assert.ThrowsExactly<CsvInterchangeException>(
-                () => CsvCatalogInterchange.ImportCatalogFiles(csvPath, sourcePath, targetPath, "en", "ar"));
+            Action act = () => CsvCatalogInterchange.ImportCatalogFiles(csvPath, sourcePath, targetPath, "en", "ar");
+            var exception = act.Should().ThrowExactly<CsvInterchangeException>().Which;
 
             exception.FilePath.Should().Be(csvPath, "the oversized handoff is reported, not loaded");
             exception.Message.Should().Contain("exceeds");

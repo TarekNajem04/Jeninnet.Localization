@@ -4,6 +4,9 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -140,8 +143,8 @@ public class LocalizationProviderSelectorTests {
     public async Task PropagatesInnerExceptionsAsync() {
         var selector = new LocalizationProviderSelector([new ExceptionProvider()]);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            selector.GetMessageTemplateAsync("key", CultureInfo.CurrentCulture, CancellationToken.None).AsTask());
+        await new System.Func<System.Threading.Tasks.Task>(() =>
+            selector.GetMessageTemplateAsync("key", CultureInfo.CurrentCulture, CancellationToken.None).AsTask()).Should().ThrowAsync<InvalidOperationException>();
     }
 
     /// <summary>

@@ -323,7 +323,7 @@ public class EntityFrameworkCoreRuntimeTests {
     private static string RequireEnvironment() {
         var value = Environment.GetEnvironmentVariable(SQLSERVER_CONNECTION_ENV);
         if(string.IsNullOrWhiteSpace(value)) {
-            Assert.Inconclusive($"set {SQLSERVER_CONNECTION_ENV} to a connection string to run the EF Core runtime test");
+            throw new AssertInconclusiveException($"set {SQLSERVER_CONNECTION_ENV} to a connection string to run the EF Core runtime test");
         }
 
         return value;

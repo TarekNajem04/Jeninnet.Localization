@@ -174,8 +174,8 @@ public class RequestLocalizationBridgeTests {
         services.AddLocalizationRequestCultures();
         using var provider = services.BuildServiceProvider();
 
-        var exception = Assert.ThrowsExactly<InvalidOperationException>(
-            () => _ = provider.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value);
+        Action act = () => _ = provider.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value;
+        var exception = act.Should().ThrowExactly<InvalidOperationException>().Which;
 
         exception.Message.Should().Contain("zero supported cultures", "the failure must name the condition");
         exception.Message.Should().Contain(CONFIG_ERROR_MARKER, "the failure must be actionable (point at the explicit override)");
@@ -191,8 +191,8 @@ public class RequestLocalizationBridgeTests {
         services.AddLocalizationRequestCultures();
         using var provider = services.BuildServiceProvider();
 
-        var exception = Assert.ThrowsExactly<InvalidOperationException>(
-            () => _ = provider.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value);
+        Action act = () => _ = provider.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value;
+        var exception = act.Should().ThrowExactly<InvalidOperationException>().Which;
 
         exception.Message.Should().Contain("not!a!culture", "the failure must name the offending value");
     }
@@ -230,7 +230,8 @@ public class RequestLocalizationBridgeTests {
         var services = new ServiceCollection();
         services.AddLocalizationRequestCultures();
 
-        var exception = Assert.ThrowsExactly<InvalidOperationException>(() => services.AddLocalizationRequestCultures());
+        Action act = () => services.AddLocalizationRequestCultures();
+        var exception = act.Should().ThrowExactly<InvalidOperationException>().Which;
 
         exception.Message.Should().Contain("already registered");
     }
@@ -516,8 +517,8 @@ public class RequestLocalizationBridgeTests {
         var context = new DefaultHttpContext();
         context.Request.RouteValues["culture"] = "ar";
 
-        var exception = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => provider.DetermineProviderCultureResult(context));
+        Func<Task> act = () => provider.DetermineProviderCultureResult(context);
+        var exception = (await act.Should().ThrowExactlyAsync<InvalidOperationException>()).Which;
 
         exception.Message.Should().Contain("Options", "the provider must be assigned the RequestLocalizationOptions before use");
     }

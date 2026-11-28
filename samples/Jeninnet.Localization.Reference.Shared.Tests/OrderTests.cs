@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Shared.Tests;
 
 /// <summary>
@@ -21,18 +23,18 @@ public sealed class OrderTests {
 
         var result = OrderService.PlaceOrder(request);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.IsNotNull(result.Order);
-        Assert.MatchesRegex("^ORD-\\d{4}$", result.Order.Id);
-        Assert.HasCount(1, result.Order.Items);
+        result.Succeeded.Should().BeTrue();
+        result.Order.Should().NotBeNull();
+        result.Order!.Id.Should().MatchRegex("^ORD-\\d{4}$");
+        result.Order.Items.Should().HaveCount(1);
         var item = result.Order.Items[0];
-        Assert.AreEqual("book-001", item.BookId);
-        Assert.AreEqual(ReferenceKeys.BOOK_PROPHET_TITLE, item.TitleKey);
-        Assert.AreEqual("Kahlil Gibran", item.Author);
-        Assert.AreEqual(2, item.Quantity);
-        Assert.AreEqual(19.99m, item.UnitPrice);
-        Assert.AreEqual(39.98m, item.LineTotal);
-        Assert.AreEqual(39.98m, result.Order.Total);
+        item.BookId.Should().Be("book-001");
+        item.TitleKey.Should().Be(ReferenceKeys.BOOK_PROPHET_TITLE);
+        item.Author.Should().Be("Kahlil Gibran");
+        item.Quantity.Should().Be(2);
+        item.UnitPrice.Should().Be(19.99m);
+        item.LineTotal.Should().Be(39.98m);
+        result.Order.Total.Should().Be(39.98m);
     }
 
     /// <summary>
@@ -43,10 +45,10 @@ public sealed class OrderTests {
         var first = OrderService.PlaceOrder(new CreateOrderRequest { BookId = "book-002", Quantity = 1 });
         var second = OrderService.PlaceOrder(new CreateOrderRequest { BookId = "book-002", Quantity = 1 });
 
-        Assert.IsTrue(first.Succeeded && second.Succeeded);
+        (first.Succeeded && second.Succeeded).Should().BeTrue();
         var firstNumber = int.Parse(first.Order!.Id["ORD-".Length..], CultureInfo.InvariantCulture);
         var secondNumber = int.Parse(second.Order!.Id["ORD-".Length..], CultureInfo.InvariantCulture);
-        Assert.AreEqual(firstNumber + 1, secondNumber);
+        secondNumber.Should().Be(firstNumber + 1);
     }
 
     /// <summary>
@@ -56,10 +58,10 @@ public sealed class OrderTests {
     public void PlaceOrder_ReturnsBookNotFoundKeyForUnknownBook() {
         var result = OrderService.PlaceOrder(new CreateOrderRequest { BookId = "book-999", Quantity = 1 });
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.IsNull(result.Order);
-        Assert.AreEqual(ReferenceKeys.BOOK_NOT_FOUND_VALIDATION, result.ErrorMessageKey);
-        Assert.AreSequenceEqual(["book-999"], result.ErrorMessageArguments.ToArray());
+        result.Succeeded.Should().BeFalse();
+        result.Order.Should().BeNull();
+        result.ErrorMessageKey.Should().Be(ReferenceKeys.BOOK_NOT_FOUND_VALIDATION);
+        result.ErrorMessageArguments.ToArray().Should().Equal(["book-999"]);
     }
 
     /// <summary>
@@ -73,8 +75,8 @@ public sealed class OrderTests {
     public void PlaceOrder_ReturnsQuantityRangeKeyForOutOfBoundsQuantity(int quantity) {
         var result = OrderService.PlaceOrder(new CreateOrderRequest { BookId = "book-001", Quantity = quantity });
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(ReferenceKeys.QUANTITY_RANGE_VALIDATION, result.ErrorMessageKey);
+        result.Succeeded.Should().BeFalse();
+        result.ErrorMessageKey.Should().Be(ReferenceKeys.QUANTITY_RANGE_VALIDATION);
     }
 
     /// <summary>
@@ -87,8 +89,8 @@ public sealed class OrderTests {
     public void PlaceOrder_AcceptsBoundaryQuantities(int quantity) {
         var result = OrderService.PlaceOrder(new CreateOrderRequest { BookId = "book-003", Quantity = quantity });
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(quantity, result.Order!.Items[0].Quantity);
+        result.Succeeded.Should().BeTrue();
+        result.Order!.Items[0].Quantity.Should().Be(quantity);
     }
 
     /// <summary>
@@ -97,13 +99,13 @@ public sealed class OrderTests {
     [TestMethod]
     public void CreateOrderRequest_AppliesLocalizedValidationAttributes() {
         var bookIdProperty = typeof(CreateOrderRequest).GetProperty(nameof(CreateOrderRequest.BookId))!;
-        Assert.IsNotNull(bookIdProperty.GetCustomAttribute<LocalizedRequiredAttribute>());
+        bookIdProperty.GetCustomAttribute<LocalizedRequiredAttribute>().Should().NotBeNull();
 
         var quantityProperty = typeof(CreateOrderRequest).GetProperty(nameof(CreateOrderRequest.Quantity))!;
         var range = quantityProperty.GetCustomAttribute<LocalizedRangeAttribute>();
-        Assert.IsNotNull(range);
-        Assert.AreEqual(ReferenceKeys.QUANTITY_RANGE_VALIDATION, range.LocalizationKey);
-        Assert.AreEqual(OrderLimits.MIN_QUANTITY, (int)range.Minimum);
-        Assert.AreEqual(OrderLimits.MAX_QUANTITY, range.Maximum);
+        range.Should().NotBeNull();
+        range!.LocalizationKey.Should().Be(ReferenceKeys.QUANTITY_RANGE_VALIDATION);
+        ((int)range.Minimum).Should().Be(OrderLimits.MIN_QUANTITY);
+        range.Maximum.Should().Be(OrderLimits.MAX_QUANTITY);
     }
 }

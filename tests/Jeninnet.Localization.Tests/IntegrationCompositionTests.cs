@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -330,8 +332,8 @@ public class IntegrationCompositionTests {
             string? message = null;
             RunWithCurrentUiCulture(cultureName, () => {
                 var result = attribute.GetValidationResult(null, validationContext);
-                Assert.IsNotNull(result);
-                message = result.ErrorMessage;
+                result.Should().NotBeNull();
+                message = result!.ErrorMessage;
             });
             return message;
         }

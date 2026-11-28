@@ -4,6 +4,7 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+using Jeninnet.Assertions;
 using Jeninnet.Localization.Translation.DeepL;
 using Jeninnet.Localization.Translation.DeepL.Extensions;
 
@@ -30,8 +31,8 @@ public class DeepLTranslationProviderTests {
             request.RequestUri!.AbsolutePath.Should().Be("/v2/translate");
             request.Headers.GetValues("Authorization").First().Should().Be("DeepL-Auth-Key test-api-key");
 
-            var content = request.Content;
-            Assert.IsNotNull(content);
+            var content = request.Content!;
+            content.Should().NotBeNull();
             var body = await content.ReadAsStringAsync(cancellationToken);
             body.Should().Contain("\"target_lang\":\"DE\"");
             body.Should().Contain("Hello world");

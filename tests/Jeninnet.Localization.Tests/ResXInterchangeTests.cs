@@ -370,8 +370,8 @@ public sealed class ResXInterchangeTests {
         };
 
         foreach(var (text, expected) in cases) {
-            var exception = Assert.ThrowsExactly<ResXInterchangeException>(
-                () => ResXCatalogInterchange.ParseDocument(text, "broken.resx"));
+            Action act = () => ResXCatalogInterchange.ParseDocument(text, "broken.resx");
+            var exception = act.Should().ThrowExactly<ResXInterchangeException>().Which;
             exception.Message.Should().Contain(expected);
             exception.FilePath.Should().Be("broken.resx");
         }
@@ -411,8 +411,8 @@ public sealed class ResXInterchangeTests {
             File.WriteAllText(sourcePath, "{ not json", new UTF8Encoding(false));
             File.WriteAllText(resxPath, ResxData("Hello", "Bonjour"), new UTF8Encoding(true));
 
-            var exception = Assert.ThrowsExactly<ResXInterchangeException>(
-                () => ResXCatalogInterchange.ImportCatalogFiles(resxPath, sourcePath, targetPath));
+            Action act = () => ResXCatalogInterchange.ImportCatalogFiles(resxPath, sourcePath, targetPath);
+            var exception = act.Should().ThrowExactly<ResXInterchangeException>().Which;
 
             exception.FilePath.Should().Be(sourcePath, "the shared codec failure is wrapped into the public ResX exception");
             exception.Message.Should().Contain("Malformed JSON catalog");

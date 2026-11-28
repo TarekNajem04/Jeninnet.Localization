@@ -37,7 +37,7 @@ For the public contracts, dependency rules, package layout, and quality gates, s
 | Shared sources (`src/shared/`) | Compiled into the consuming packages (no runtime assembly): translation pipeline, single-flight coalescing, TMS flow, file-provider shell, flat-catalog driver, placeholder scanner, provider registration, host culture, resource management, PO text parsing |
 | Integrations (`integrations/`) | `Integrations.Avalonia`, `Integrations.Maui`, `Integrations.WinUI`, `Integrations.DataAnnotations`, `Integrations.Mvc.Validation`, `Integrations.Blazor`, `Integrations.Diagnostics`, `Integrations.JavaScript`, `Integrations.RequestLocalization` |
 | Tests (`tests/`) | `Jeninnet.Localization.Tests` (MSTest) and `Jeninnet.Localization.HostIntegrations.Tests` (Windows-only MSTest) |
-| Testing infrastructure | `Jeninnet.Assertions` (external NuGet package from its standalone repository; consumed by the test project) |
+| Testing infrastructure | `Jeninnet.Assertions` (external NuGet package from its standalone repository); every assertion uses its `Should()` API, and its migration analyzer is applied centrally to test projects |
 | Samples (`samples/`) | `Jeninnet.Localization.Docs` (documentation snippet verification, non-packable), `Jeninnet.Localization.Reference.*` (BookStore reference application: Shared, nine hosts, three test projects, shared content), `Jeninnet.Localization.HostSamples.Shared`, and `Jeninnet.Localization.Smoke.Aot` (Native AOT publish/run) — all non-packable |
 | Consumers (`consumers/`) | `Jeninnet.Localization.Consumer` + `Jeninnet.Localization.Consumer.Tests` — package validation against the packed local feed (own solution; pack first) |
 

@@ -74,6 +74,10 @@ internal sealed class CoalescingCacheEngine {
     /// <summary>
     /// Resolves a cache miss through the asynchronous store path and the single-flight pipeline.
     /// </summary>
+    /// <param name="key">The message key.</param>
+    /// <param name="culture">The requested culture.</param>
+    /// <param name="generation">The cache generation captured before the lookup.</param>
+    /// <param name="cancellationToken">The caller cancellation token.</param>
     private async ValueTask<string?> GetMessageTemplateSlowAsync(
         string key,
         CultureInfo culture,
