@@ -404,5 +404,5 @@ jobs:
         with:
           catalog-dirs: tests/Fixtures/ParityTool/clean/catalogs
           source-dirs: tests/Fixtures/ParityTool/clean/src
-          tool-version: 1.0.0-preview.3
+          tool-version: 1.0.0
           tool-source: ${{ github.workspace }}/artifacts/parity-dogfood
