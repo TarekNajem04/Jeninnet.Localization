@@ -4,8 +4,9 @@ Localization tests fail in two directions. They can pass while the application i
 they can fail because a test leaked `CurrentUICulture` into the next one. A useful suite checks the
 lookup algorithm, the catalog contract, and the culture boundary separately.
 
-The repository's suite is a single MSTest project using `Jeninnet.Assertions` for `Should()`
-assertions. The patterns below work with any async-capable test framework.
+The repository's suite is a single MSTest project using `Jeninnet.Assertions` for every assertion
+through the `Should()` API; no MSTest `Assert` call remains. The patterns below work with any
+async-capable test framework.
 
 ## Test the algorithm, not only the result
 

@@ -103,7 +103,7 @@ public interface IMessageLocalizer {
     /// Architecture decision: the context is namespaced with the
     /// gettext-canonical separator so the  PO provider interoperates
     /// without a second lookup path — the provider key is
-    /// <c>context + '\u0004' + key</c> (EOT (End of Transmission), as NGettext indexes
+    /// <c>context + '\u0004' + key</c> (EOT (End of Transmission), as PO catalogs index
     /// <c>msgctxt</c> entries). The localizer owns this encoding; providers
     /// keep exact-match semantics on the opaque composite key, and the composite
     /// resolves through the same culture-fallback chain as

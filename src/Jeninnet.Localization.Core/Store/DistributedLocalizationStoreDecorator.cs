@@ -7,8 +7,6 @@
 
 namespace Jeninnet.Localization.Core.Store;
 
-#pragma warning disable CS0618 // This decorator transparently forwards the retained raw-CRUD surface (seeding/tests path); the governed path lives in IResourceAdminStore.
-
 /// <summary>
 /// <see cref="ILocalizationStore"/> decorator that shares store payloads across processes
 /// through any <see cref="IDistributedCache"/> implementation. Redis-compatible
@@ -820,117 +818,6 @@ public class DistributedLocalizationStoreDecorator(
         }
 
         /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public async Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-            ArgumentNullException.ThrowIfNull(entry);
-            var live = await ResolveLiveAsync(cancellationToken).ConfigureAwait(false);
-            await live.AddAsync(entry, cancellationToken).ConfigureAwait(false);
-
-            lock(_sync) {
-                _entries[entry.Name] = entry;
-            }
-
-            await owner.RefreshEntryAsync(resourceSet, culture, SnapshotEntries(), cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public async Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) {
-            ArgumentNullException.ThrowIfNull(entries);
-            var materialized = entries.ToList();
-            var live = await ResolveLiveAsync(cancellationToken).ConfigureAwait(false);
-            await live.AddAsync(materialized, cancellationToken).ConfigureAwait(false);
-
-            lock(_sync) {
-                foreach(var entry in materialized) {
-                    _entries[entry.Name] = entry;
-                }
-            }
-
-            await owner.RefreshEntryAsync(resourceSet, culture, SnapshotEntries(), cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public async Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-            ArgumentNullException.ThrowIfNull(entry);
-            var live = await ResolveLiveAsync(cancellationToken).ConfigureAwait(false);
-            await live.UpdateAsync(entry, cancellationToken).ConfigureAwait(false);
-
-            lock(_sync) {
-                _entries[entry.Name] = entry;
-            }
-
-            await owner.RefreshEntryAsync(resourceSet, culture, SnapshotEntries(), cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public async Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) {
-            ArgumentNullException.ThrowIfNull(entries);
-            var materialized = entries.ToList();
-            var live = await ResolveLiveAsync(cancellationToken).ConfigureAwait(false);
-            await live.UpdateAsync(materialized, cancellationToken).ConfigureAwait(false);
-
-            lock(_sync) {
-                foreach(var entry in materialized) {
-                    _entries[entry.Name] = entry;
-                }
-            }
-
-            await owner.RefreshEntryAsync(resourceSet, culture, SnapshotEntries(), cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public async Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-            ArgumentNullException.ThrowIfNull(entry);
-            var live = await ResolveLiveAsync(cancellationToken).ConfigureAwait(false);
-            await live.DeleteAsync(entry, cancellationToken).ConfigureAwait(false);
-
-            lock(_sync) {
-                _entries.Remove(entry.Name);
-            }
-
-            await owner.RefreshEntryAsync(resourceSet, culture, SnapshotEntries(), cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public async Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) {
-            ArgumentNullException.ThrowIfNull(entries);
-            var materialized = entries.ToList();
-            var live = await ResolveLiveAsync(cancellationToken).ConfigureAwait(false);
-            await live.DeleteAsync(materialized, cancellationToken).ConfigureAwait(false);
-
-            lock(_sync) {
-                foreach(var entry in materialized) {
-                    _entries.Remove(entry.Name);
-                }
-            }
-
-            await owner.RefreshEntryAsync(resourceSet, culture, SnapshotEntries(), cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <summary>
         /// Gets string from inner.
         /// </summary>
         /// <param name="name">The name.</param>
@@ -951,35 +838,5 @@ public class DistributedLocalizationStoreDecorator(
 
             return entry;
         }
-
-        /// <summary>
-        /// Resolves live.
-        /// </summary>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        /// <returns>A task whose result is live.</returns>
-        private async Task<ILocalizationResourceSet> ResolveLiveAsync(CancellationToken cancellationToken) => await owner._innerStore.GetResourceSetAsync(resourceSet, culture, cancellationToken).ConfigureAwait(false) ?? throw new InvalidOperationException(
-                    $"The underlying resource set '{resourceSet}' ('{culture}') no longer exists; the mutation cannot be forwarded.");
-
-        /// <summary>
-        /// Performs the snapshot entries operation.
-        /// </summary>
-        /// <returns>The snapshot entries result.</returns>
-        private Dictionary<string, LocalizedStringEntry> SnapshotEntries() {
-            lock(_sync) {
-                return new Dictionary<string, LocalizedStringEntry>(_entries, StringComparer.Ordinal);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Refreshes entry.
-    /// </summary>
-    /// <param name="resourceSet">The resource set.</param>
-    /// <param name="culture">The culture.</param>
-    /// <param name="entries">The entries.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    private async Task RefreshEntryAsync(string resourceSet, string culture, Dictionary<string, LocalizedStringEntry> entries, CancellationToken cancellationToken) {
-        var generation = await GetGenerationAsync(cancellationToken).ConfigureAwait(false);
-        await WriteThroughAsync(resourceSet, culture, entries, generation, cancellationToken).ConfigureAwait(false);
     }
 }

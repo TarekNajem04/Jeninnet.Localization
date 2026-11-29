@@ -13,8 +13,7 @@ namespace Jeninnet.Localization.Abstractions;
 /// Architecture decision  (file layout, recorded before the PO provider):
 /// PO catalogs use a per-culture <c>.po</c> file layout
 /// (<c>{baseDirectory}/{subdirectory}/{culture}.po</c>, for example
-/// <c>Localization/fr.po</c>), mirroring the JSON/XML provider convention and the
-/// OrchardCore <c>ILocalizationFileLocationProvider</c> idea. This interface is the
+/// <c>Localization/fr.po</c>), mirroring the JSON/XML provider convention. This interface is the
 /// cross-assembly location SPI (the cross-assembly contract rule: cross-assembly contracts live in
 /// <c>Abstractions</c>); the default directory-convention implementation lives in the
 /// PO provider package. The provider stays exact-match (the cross-assembly contract ruleI): this

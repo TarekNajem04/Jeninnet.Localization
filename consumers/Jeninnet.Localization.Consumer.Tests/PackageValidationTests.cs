@@ -212,7 +212,7 @@ public class PackageValidationTests {
         return [.. nuspec.Descendants()
             .Where(static element => element.Name.LocalName == "dependency")
             .Select(static dependency => (string?)dependency.Attribute("id"))
-            .Where(static id => id is not null && id.StartsWith("Jeninnet.Localization.", StringComparison.Ordinal))
+            .Where(static id => id?.StartsWith("Jeninnet.Localization.", StringComparison.Ordinal) == true)
             .Select(static id => id!)
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)];

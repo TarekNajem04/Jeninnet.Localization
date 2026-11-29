@@ -4,6 +4,9 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -27,7 +30,7 @@ public class CustomStringLocalizerTests {
         var result = localizer["Welcome"];
 
         // Assert
-        Assert.AreEqual("Hello World", result.Value);
+        result.Value.Should().Be("Hello World");
     }
 
     /// <summary>
@@ -42,7 +45,7 @@ public class CustomStringLocalizerTests {
 
         var localizer = factory.Create(typeof(FactoryResource));
 
-        Assert.AreEqual("Hello World", localizer["Welcome"].Value);
+        localizer["Welcome"].Value.Should().Be("Hello World");
     }
 
     /// <summary>
@@ -54,8 +57,8 @@ public class CustomStringLocalizerTests {
 
         var result = localizer["Missing"];
 
-        Assert.AreEqual("[MISSING:Missing]", result.Value);
-        Assert.IsTrue(result.ResourceNotFound);
+        result.Value.Should().Be("[MISSING:Missing]");
+        result.ResourceNotFound.Should().BeTrue();
     }
 
     /// <summary>
@@ -72,8 +75,8 @@ public class CustomStringLocalizerTests {
 
         var result = localizer["Welcome"];
 
-        Assert.AreEqual("Hello World", result.Value);
-        Assert.IsFalse(result.ResourceNotFound);
+        result.Value.Should().Be("Hello World");
+        result.ResourceNotFound.Should().BeFalse();
     }
 
     /// <summary>
@@ -90,7 +93,7 @@ public class CustomStringLocalizerTests {
 
         var exception = act.Should().Throw<InvalidOperationException>().Exception;
 
-        Assert.AreEqual("store failure", exception.Message);
+        exception.Message.Should().Be("store failure");
     }
 
     /// <summary>
@@ -326,41 +329,5 @@ public class CustomStringLocalizerTests {
         /// <param name="entry">The entry.</param>
         /// <returns>true when the operation succeeds; otherwise, false.</returns>
         public bool TryGetString(string name, [NotNullWhen(true)] out LocalizedStringEntry? entry) => _entries.TryGetValue(name, out entry);
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

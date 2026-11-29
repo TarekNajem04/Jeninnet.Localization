@@ -12,9 +12,8 @@ namespace Jeninnet.Localization.Core;
 /// </summary>
 public class DefaultMessageLocalizer : IMessageLocalizer {
     /// <summary>
-    /// The gettext-canonical separator joining context and key in a composite
-    /// provider key (; NGettext-compatible,  PO (Portable Object)
-    /// <c>msgctxt</c> interop).
+    /// The PO-canonical separator joining context and key in a composite
+    /// provider key (Portable Object <c>msgctxt</c> interop).
     /// </summary>
     private const char CONTEXT_SEPARATOR = '\u0004';
 

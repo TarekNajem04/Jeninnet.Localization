@@ -1232,48 +1232,6 @@ public class SqlDbLocalizationStore(IDbContextFactory<LocalizationDataContext> c
 
             return entry is not null;
         }
-
-        /// <inheritdoc/>
-        public async Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-            await using var dbContext = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-            dbContext.LocalizedStrings.Add(entry);
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <inheritdoc/>
-        public async Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) {
-            await using var dbContext = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-            dbContext.LocalizedStrings.AddRange(entries);
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <inheritdoc/>
-        public async Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-            await using var dbContext = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-            dbContext.LocalizedStrings.Update(entry);
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <inheritdoc/>
-        public async Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) {
-            await using var dbContext = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-            dbContext.LocalizedStrings.UpdateRange(entries);
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <inheritdoc/>
-        public async Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-            await using var dbContext = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-            dbContext.LocalizedStrings.Remove(entry);
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        /// <inheritdoc/>
-        public async Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) {
-            await using var dbContext = await _contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-            dbContext.LocalizedStrings.RemoveRange(entries);
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
     }
     #endregion Private Nested Class: DbLocalizationResourceSet
 }

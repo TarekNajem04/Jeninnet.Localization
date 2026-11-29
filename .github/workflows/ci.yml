@@ -66,6 +66,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      # global.json pins a workload set; bootstrap it before any MSBuild invocation so the
+      # workload SDK resolver succeeds on a fresh runner.
+      - name: Install pinned workload set
+        run: dotnet workload restore
+
       - name: Restore
         run: dotnet restore Jeninnet.Localization.slnx
 
@@ -109,6 +114,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      # global.json pins a workload set; bootstrap it before any MSBuild invocation so the
+      # workload SDK resolver succeeds on a fresh runner.
+      - name: Install pinned workload set
+        run: dotnet workload restore
+
       - name: Restore
         run: dotnet restore Jeninnet.Localization.slnx
 
@@ -120,10 +130,10 @@ jobs:
         if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
-          # Coupling warning: the Microsoft.WindowsAppSDK NuGet pin's minimum runtime must stay
-          # at or below the build winget serves here (1.8.260710003 as of 2026-11-18). A newer pin
-          # makes MddBootstrapInitialize2 hang instead of failing, which aborts the host-integration
-          # tests after the blame-hang timeout. Bump both together.
+          # Coupling warning: the Microsoft.WindowsAppSDK NuGet pin and the winget runtime must
+          # move together. As of 2026-11-29 winget serves 1.8.12 (1.8.260921001), matching the
+          # centralized NuGet pin. An older runtime makes MddBootstrapInitialize2 hang instead of
+          # failing, which aborts the host-integration tests after the blame-hang timeout.
           winget install --id Microsoft.WindowsAppRuntime.1.8 --exact --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
           if ($LASTEXITCODE -ne 0) {
             throw "Windows App Runtime installation failed with exit code $LASTEXITCODE."
@@ -244,6 +254,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      # global.json pins a workload set; bootstrap it before any MSBuild invocation so the
+      # workload SDK resolver succeeds on a fresh runner.
+      - name: Install pinned workload set
+        run: dotnet workload restore
+
       - name: Install MAUI workload
         run: dotnet workload install maui-windows
 
@@ -280,6 +295,11 @@ jobs:
         uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
+
+      # global.json pins a workload set; bootstrap it before any MSBuild invocation so the
+      # workload SDK resolver succeeds on a fresh runner.
+      - name: Install pinned workload set
+        run: dotnet workload restore
 
       # Regenerate the committed API baselines from the built assemblies, then diff
       # them against the previous release tag. Every differing content line must be
@@ -331,6 +351,11 @@ jobs:
         uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
+
+      # global.json pins a workload set; bootstrap it before any MSBuild invocation so the
+      # workload SDK resolver succeeds on a fresh runner.
+      - name: Install pinned workload set
+        run: dotnet workload restore
 
       # The consumers restore from the local feed, so both solutions are packed first. The pack
       # hook in Directory.Build.targets copies every produced package into artifacts/, which
@@ -393,6 +418,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      # global.json pins a workload set; bootstrap it before any MSBuild invocation so the
+      # workload SDK resolver succeeds on a fresh runner.
+      - name: Install pinned workload set
+        run: dotnet workload restore
+
       - name: Pack the parity tool into the local feed
         run: dotnet pack src/tooling/Jeninnet.Localization.Tools.Keys/Jeninnet.Localization.Tools.Keys.csproj --configuration Release -o artifacts/parity-dogfood
 
@@ -404,5 +434,5 @@ jobs:
         with:
           catalog-dirs: tests/Fixtures/ParityTool/clean/catalogs
           source-dirs: tests/Fixtures/ParityTool/clean/src
-          tool-version: 1.0.0-preview.3
+          tool-version: 1.0.0
           tool-source: ${{ github.workspace }}/artifacts/parity-dogfood

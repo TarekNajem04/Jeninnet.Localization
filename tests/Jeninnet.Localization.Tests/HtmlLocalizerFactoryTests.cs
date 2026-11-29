@@ -101,9 +101,8 @@ public class HtmlLocalizerFactoryTests {
             FromType: fromType["greet", "<i>x</i>"].Value));
 
         FromType.Should().Be(Generic, "the type creation path formats exactly as the generic IHtmlLocalizer<T> bridge");
-        Assert.AreSequenceEqual(
+        factoryProvider.Requests.Should().Equal(
             genericProvider.Requests,
-            factoryProvider.Requests,
             "both bridges walk the identical canonical fallback chain (fr-CA → fr → en default) in order");
     }
 
@@ -125,7 +124,7 @@ public class HtmlLocalizerFactoryTests {
             FromBaseName: fromBaseName["greet", "<i>x</i>"].Value));
 
         FromBaseName.Should().Be(Generic, "the base-name/location creation path formats exactly as the generic bridge");
-        Assert.AreSequenceEqual(genericProvider.Requests, factoryProvider.Requests);
+        factoryProvider.Requests.Should().Equal(genericProvider.Requests);
     }
 
     /// <summary>

@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -28,9 +30,9 @@ public partial class JavaScriptLocalizationTests {
         options.AllowedKeys.Add("first");
         var builder = new JavaScriptResourcePayloadBuilder(provider, options);
 
-        var payload = await builder.BuildAsync("en", TestContext.CancellationToken);
+        var payload = (await builder.BuildAsync("en", TestContext.CancellationToken))!;
 
-        Assert.IsNotNull(payload);
+        payload.Should().NotBeNull();
         payload.Culture.Should().Be("en");
         payload.Json.Should().Be("{\"second\":\"value-2\",\"first\":\"value-1\"}",
             "the payload is a flat object in allow-list declaration order");
@@ -51,9 +53,9 @@ public partial class JavaScriptLocalizationTests {
         options.AllowedKeys.Add("publicKey");
         var builder = new JavaScriptResourcePayloadBuilder(provider, options);
 
-        var payload = await builder.BuildAsync("en", TestContext.CancellationToken);
+        var payload = (await builder.BuildAsync("en", TestContext.CancellationToken))!;
 
-        Assert.IsNotNull(payload);
+        payload.Should().NotBeNull();
         payload.Json.Should().NotContain("secretKey");
         payload.Json.Should().NotContain("anotherSecret");
         provider.Requests.Should().HaveCount(1);
@@ -74,9 +76,9 @@ public partial class JavaScriptLocalizationTests {
         options.AllowedKeys.Add("absent");
         var builder = new JavaScriptResourcePayloadBuilder(provider, options);
 
-        var payload = await builder.BuildAsync("en", TestContext.CancellationToken);
+        var payload = (await builder.BuildAsync("en", TestContext.CancellationToken))!;
 
-        Assert.IsNotNull(payload);
+        payload.Should().NotBeNull();
         payload.Json.Should().Be("{\"present\":\"here\"}");
     }
 
@@ -119,9 +121,9 @@ public partial class JavaScriptLocalizationTests {
             options.AllowedKeys.Add(key);
         }
 
-        var payload = await new JavaScriptResourcePayloadBuilder(provider, options).BuildAsync("en", TestContext.CancellationToken);
+        var payload = (await new JavaScriptResourcePayloadBuilder(provider, options).BuildAsync("en", TestContext.CancellationToken))!;
 
-        Assert.IsNotNull(payload);
+        payload.Should().NotBeNull();
         payload.Json.Should().NotContain("<script>", "HTML-sensitive characters are escaped so the payload cannot break out of a script context");
         payload.Json.Should().Contain("\\u003Cscript\\u003E");
         payload.Json.Should().Contain("\\u0027", "single quotes are escaped by the JavaScript encoder");
@@ -152,9 +154,9 @@ public partial class JavaScriptLocalizationTests {
         options.SupportedCultures.Add("ar-SY");
         var builder = new JavaScriptResourcePayloadBuilder(provider, options);
 
-        var payload = await builder.BuildAsync("ar-SY", TestContext.CancellationToken);
+        var payload = (await builder.BuildAsync("ar-SY", TestContext.CancellationToken))!;
 
-        Assert.IsNotNull(payload);
+        payload.Should().NotBeNull();
         payload.Json.Should().Be("{}",
             "a key present only in the parent culture is not served — fallback stays owned by DefaultMessageLocalizer");
         provider.Requests.Should().HaveCount(1);
@@ -173,18 +175,18 @@ public partial class JavaScriptLocalizationTests {
         var options = CreateOptions();
         options.AllowedKeys.Add("key");
 
-        var first = await new JavaScriptResourcePayloadBuilder(provider, options).BuildAsync("en", TestContext.CancellationToken);
-        var second = await new JavaScriptResourcePayloadBuilder(provider, options).BuildAsync("en", TestContext.CancellationToken);
+        var first = (await new JavaScriptResourcePayloadBuilder(provider, options).BuildAsync("en", TestContext.CancellationToken))!;
+        var second = (await new JavaScriptResourcePayloadBuilder(provider, options).BuildAsync("en", TestContext.CancellationToken))!;
 
-        Assert.IsNotNull(first);
-        Assert.IsNotNull(second);
+        first.Should().NotBeNull();
+        second.Should().NotBeNull();
         MyRegex().IsMatch(first.ETag).Should().BeTrue("the ETag is a quoted strong SHA-256 tag");
         second.ETag.Should().Be(first.ETag, "equal content always produces an equal content-hash ETag");
 
         provider.SetTemplate("en", "key", "changed");
-        var changed = await new JavaScriptResourcePayloadBuilder(provider, options).BuildAsync("en", TestContext.CancellationToken);
+        var changed = (await new JavaScriptResourcePayloadBuilder(provider, options).BuildAsync("en", TestContext.CancellationToken))!;
 
-        Assert.IsNotNull(changed);
+        changed.Should().NotBeNull();
         changed.ETag.Should().NotBe(first.ETag, "changed content produces a different ETag");
     }
 
@@ -228,8 +230,8 @@ public partial class JavaScriptLocalizationTests {
             File.Exists(filePath).Should().BeTrue("static export writes {culture}.json files");
             var fileBytes = await File.ReadAllBytesAsync(filePath, TestContext.CancellationToken);
 
-            var payload = await builder.BuildAsync("ar", TestContext.CancellationToken);
-            Assert.IsNotNull(payload);
+            var payload = (await builder.BuildAsync("ar", TestContext.CancellationToken))!;
+            payload.Should().NotBeNull();
             fileBytes.Should().BeEquivalentTo(payload.Utf8Json.ToArray(), "the export bytes are the payload bytes");
 
             var (app, endpoint) = BuildEndpointApp(provider);
@@ -320,21 +322,24 @@ public partial class JavaScriptLocalizationTests {
         nullServices.Should().Throw<ArgumentNullException>();
 
         var noKeys = new ServiceCollection();
-        var missingKeys = Assert.ThrowsExactly<ArgumentException>(() => noKeys.AddJavaScriptLocalization(static _ => { }));
+        Action missingKeysAct = () => noKeys.AddJavaScriptLocalization(static _ => { });
+        var missingKeys = missingKeysAct.Should().ThrowExactly<ArgumentException>().Which;
         missingKeys.Message.Should().Contain("AllowedKeys");
 
         var noCultureParameter = new ServiceCollection();
-        var missingParameter = Assert.ThrowsExactly<ArgumentException>(() => noCultureParameter.AddJavaScriptLocalization(static options => {
+        Action missingParameterAct = () => noCultureParameter.AddJavaScriptLocalization(static options => {
             options.AllowedKeys.Add("key");
             options.RoutePattern = "/localization/v1/all";
-        }));
+        });
+        var missingParameter = missingParameterAct.Should().ThrowExactly<ArgumentException>().Which;
         missingParameter.Message.Should().Contain("{culture}");
 
         var duplicates = new ServiceCollection();
-        var duplicateKeys = Assert.ThrowsExactly<ArgumentException>(() => duplicates.AddJavaScriptLocalization(static options => {
+        Action duplicateKeysAct = () => duplicates.AddJavaScriptLocalization(static options => {
             options.AllowedKeys.Add("key");
             options.AllowedKeys.Add("key");
-        }));
+        });
+        var duplicateKeys = duplicateKeysAct.Should().ThrowExactly<ArgumentException>().Which;
         duplicateKeys.Message.Should().Contain("duplicate");
 
         var badCulture = new ServiceCollection();
@@ -347,7 +352,8 @@ public partial class JavaScriptLocalizationTests {
 
         var twice = new ServiceCollection();
         twice.AddJavaScriptLocalization(static options => options.AllowedKeys.Add("key"));
-        var second = Assert.ThrowsExactly<InvalidOperationException>(() => twice.AddJavaScriptLocalization(static options => options.AllowedKeys.Add("other")));
+        Action secondAct = () => twice.AddJavaScriptLocalization(static options => options.AllowedKeys.Add("other"));
+        var second = secondAct.Should().ThrowExactly<InvalidOperationException>().Which;
         second.Message.Should().Contain("already registered");
     }
 
@@ -380,7 +386,8 @@ public partial class JavaScriptLocalizationTests {
         builder.Logging.ClearProviders();
         await using var app = builder.Build();
 
-        var exception = Assert.ThrowsExactly<InvalidOperationException>(app.MapJavaScriptLocalization);
+        Action act = () => app.MapJavaScriptLocalization();
+        var exception = act.Should().ThrowExactly<InvalidOperationException>().Which;
 
         exception.Message.Should().Contain("AddJavaScriptLocalization");
     }

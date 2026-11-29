@@ -2,16 +2,16 @@
 
 # قائمة الإصدار (release checklist)
 
-تضبط هذه القائمة كل إصدار معاينة. وهي تعكس معايير الخروج في ROADMAP وسير النشر
+تضبط هذه القائمة كل إصدار. وهي تعكس معايير الخروج في ROADMAP وسير النشر
 (<code dir="ltr">.github/workflows/nuget-publish.yml</code>)؛ ولا يُشحَن إصدار حتى تُفحَص كل خانة بدليل.
 
 ## الإصدار والوسم
 
-- [ ] يساوي <code dir="ltr">&lt;Version&gt;</code> في <code dir="ltr">Directory.Build.props</code> إصدار الإصدار (مثل <code dir="ltr">1.0.0-preview.3</code>).
-- [ ] الوسم <code dir="ltr">v&lt;Version&gt;</code> (مثل <code dir="ltr">v1.0.0-preview.3</code>) ويشير إلى التزام الإصدار.
-- [ ] يحمل <code dir="ltr">CHANGELOG.md</code> بنداً للإصدار؛ وما يزال نطاق المعاينة يسمح بتعديل السطح.
+- [ ] يساوي <code dir="ltr">&lt;Version&gt;</code> في <code dir="ltr">Directory.Build.props</code> إصدار الإصدار (مثل <code dir="ltr">1.0.0</code>).
+- [ ] الوسم <code dir="ltr">v&lt;Version&gt;</code> (مثل <code dir="ltr">v1.0.0</code>) ويشير إلى التزام الإصدار.
+- [ ] يحمل <code dir="ltr">CHANGELOG.md</code> بنداً مؤرخاً للإصدار؛ والسطح العام المستقر مجمّد.
 - [ ] يوجد ملف ملاحظات في <code dir="ltr">.github/release-notes/v&lt;Version&gt;.md</code>؛ وإلا ولّد GitHub الملاحظات من نطاق الالتزامات.
-- [ ] يُنشَأ إصدار GitHub مع <code dir="ltr">--prerelease</code> ما دام الإصدار يحمل لاحقة معاينة، فيوسم كل من nuget.org وGitHub بأنه معاينة.
+- [ ] يُنشَأ إصدار GitHub مع <code dir="ltr">--prerelease</code> فقط ما دام الإصدار يحمل لاحقة معاينة. والإصدار المستقر لا يُوسم كمعاينة.
 
 ## البناء والاختبار
 
@@ -48,7 +48,9 @@
 
 - [ ] عمل سير النشر على الوسم: التحقق من الإصدار، والاختبارات، والتغليف، وتحقق المستهلك، ورفع القطع (احتفاظ 30 يوماً)، والدفع بـ OIDC مع <code dir="ltr">--skip-duplicate</code>، وإصدار GitHub مع <code dir="ltr">.nupkg</code>/<code dir="ltr">.snupkg</code> المرفقة.
 - [ ] اكتملت موافقة بيئة الإنتاج قبل خطوة الدفع.
-- [ ] يسرد nuget.org الإصدار كمعاينة مع كل الحزم ظاهرة.
+- [ ] يسرد nuget.org الإصدار المستقر مع كل الحزم ظاهرة؛ وتبقى إصدارات المعاينة موسومة كمعاينة.
+- [ ] سُجّل متابعة ما بعد النشر: ضبط <code dir="ltr">PackageValidationBaselineVersion</code> على
+  <code dir="ltr">1.0.0</code> لكل حزمة وتشغيل فحص خط الأساس في التغيير التالي.
 
 ## أين تذهب بعد ذلك
 

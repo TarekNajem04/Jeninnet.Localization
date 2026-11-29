@@ -4,6 +4,9 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -63,8 +66,8 @@ public class AzureTranslationBatchTests {
         var requestCount = 0;
         var bodies = new List<string[]>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken))!;
+            body.Should().NotBeNull();
             var texts = body.Select(static item => item.Text).ToArray();
             lock(bodies) {
                 bodies.Add(texts);
@@ -113,8 +116,8 @@ public class AzureTranslationBatchTests {
     public async Task Run_IdempotentRerun_TranslatesNothingNewAsync() {
         var requestCount = 0;
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken))!;
+            body.Should().NotBeNull();
             Interlocked.Increment(ref requestCount);
             return TranslationResponse([.. body.Select(static item => (item.Text + "-fr", "fr"))]);
         });
@@ -145,8 +148,8 @@ public class AzureTranslationBatchTests {
         var requestCount = 0;
         var bodies = new List<string[]>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken))!;
+            body.Should().NotBeNull();
             lock(bodies) {
                 bodies.Add([.. body.Select(static item => item.Text)]);
             }
@@ -190,8 +193,8 @@ public class AzureTranslationBatchTests {
     public async Task Estimate_CountsCacheHitsAsFreeAsync() {
         var requestCount = 0;
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken))!;
+            body.Should().NotBeNull();
             Interlocked.Increment(ref requestCount);
             return TranslationResponse([.. body.Select(static item => (item.Text + "-fr", "fr"))]);
         });
@@ -221,8 +224,8 @@ public class AzureTranslationBatchTests {
     public async Task Estimate_ChunkWindowsSimulateProviderChunkingAsync() {
         var requestCount = 0;
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken))!;
+            body.Should().NotBeNull();
             Interlocked.Increment(ref requestCount);
             return TranslationResponse([.. body.Select(static item => (item.Text + "-t", "fr"))]);
         });
@@ -256,8 +259,8 @@ public class AzureTranslationBatchTests {
         var requestCount = 0;
         var secondStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken))!;
+            body.Should().NotBeNull();
             var attempt = Interlocked.Increment(ref requestCount);
             if(attempt == 1) {
                 return TranslationResponse([.. body.Select(static item => (item.Text + "-fr", "fr"))]);
@@ -374,8 +377,8 @@ public class AzureTranslationBatchTests {
     public async Task Run_DuplicateKeys_TranslatedOnceAsync() {
         var bodies = new List<string[]>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken))!;
+            body.Should().NotBeNull();
             lock(bodies) {
                 bodies.Add([.. body.Select(static item => item.Text)]);
             }

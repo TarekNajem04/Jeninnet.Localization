@@ -7,8 +7,6 @@
 
 namespace Jeninnet.Localization.Tests;
 
-#pragma warning disable CS0618 // These tests seed store content through the retained raw-CRUD path by design; administered edits are covered by the ResourceAdmin tests.
-
 /// <summary>
 /// NEW-01 — genuine EF Core runtime verification for the SQL Server-backed localization store.
 /// Requires a connection string through <c>JENINNET_TEST_SQLSERVER_CONNECTION</c>; when the
@@ -22,7 +20,6 @@ namespace Jeninnet.Localization.Tests;
 public class EntityFrameworkCoreRuntimeTests {
     private const string SQLSERVER_CONNECTION_ENV = "JENINNET_TEST_SQLSERVER_CONNECTION";
 
-    private static readonly string[] _greetingCandidates = ["Hello", "Other-Hello"];
     private static readonly string[] _ownerCandidates = ["Alpha", "Beta"];
 
     /// <summary>
@@ -112,140 +109,6 @@ public class EntityFrameworkCoreRuntimeTests {
     }
 
     /// <summary>
-    /// Verifies that ef core store resource set crud lifecycle and identity against real sql server.
-    /// </summary>
-    [TestMethod]
-    public async Task EfCoreStore_ResourceSetCrudLifecycleAndIdentity_AgainstRealSqlServerAsync() {
-        var connectionString = RequireEnvironment();
-
-        await using(var setup = new SqlConnection(connectionString)) {
-            await setup.OpenAsync(TestContext.CancellationToken);
-            await ExecuteAsync(setup, """
-                IF OBJECT_ID(N'dbo.LocalizedStrings', N'U') IS NOT NULL DROP TABLE dbo.LocalizedStrings;
-                IF OBJECT_ID(N'dbo.AuditRecords', N'U') IS NOT NULL DROP TABLE dbo.AuditRecords;
-                IF OBJECT_ID(N'dbo.StringVersions', N'U') IS NOT NULL DROP TABLE dbo.StringVersions;
-                IF OBJECT_ID(N'dbo.CatalogState', N'U') IS NOT NULL DROP TABLE dbo.CatalogState;
-                    IF OBJECT_ID(N'dbo.StringNotes', N'U') IS NOT NULL DROP TABLE dbo.StringNotes;
-                """, TestContext.CancellationToken);
-        }
-
-        var services = new ServiceCollection();
-        services.AddEntityFrameworkLocalizationStore(connectionString);
-        await using var provider = services.BuildServiceProvider();
-
-        var factory = provider.GetRequiredService<IDbContextFactory<LocalizationDataContext>>();
-        await using(var context = await factory.CreateDbContextAsync(TestContext.CancellationToken)) {
-            await context.Database.EnsureCreatedAsync(TestContext.CancellationToken);
-            await context.Set<LocalizedStringEntry>().AddRangeAsync(
-                [
-                    new LocalizedStringEntry(Guid.NewGuid(), "CrudSet", "en-US", "Greeting", "Hello"),
-                    new LocalizedStringEntry(Guid.NewGuid(), "CrudSet", "nl-NL", "Greeting", "Hallo"),
-                    new LocalizedStringEntry(Guid.NewGuid(), "OtherSet", "en-US", "Greeting", "Other-Hello"),
-                    new LocalizedStringEntry(Guid.NewGuid(), "OtherSet", "en-US", "Shared", "Other-Shared"),
-                ],
-                TestContext.CancellationToken);
-            await context.SaveChangesAsync(TestContext.CancellationToken);
-        }
-
-        var store = provider.GetRequiredService<ILocalizationStore>();
-
-        // Missing resource set / culture with no data.
-        (await store.GetResourceSetAsync("CrudSet", "en-US", TestContext.CancellationToken)).Should().NotBeNull("the seeded set must resolve");
-        (await store.GetResourceSetAsync("CrudSet", "de-DE", TestContext.CancellationToken)).Should().BeNull("exact culture identity: a culture with no rows has no set");
-        (await store.GetResourceSetsAsync("de-DE", TestContext.CancellationToken)).Should().BeEmpty("an empty culture has no resource sets");
-
-        // Exact resource-set/culture identity and per-set isolation across distinct cultures.
-        var crudSet = (await store.GetResourceSetAsync("CrudSet", "en-US", TestContext.CancellationToken))!;
-        var crudSetNl = (await store.GetResourceSetAsync("CrudSet", "nl-NL", TestContext.CancellationToken))!;
-        var otherSet = (await store.GetResourceSetAsync("OtherSet", "en-US", TestContext.CancellationToken))!;
-
-        crudSet.ResourceSet.Should().Be("CrudSet");
-        crudSet.Culture.Should().Be("en-US");
-        crudSet.GetCultureInfo().Name.Should().Be("en-US");
-
-        (await crudSet.GetStringAsync("Greeting", TestContext.CancellationToken)).Value.Should().Be("Hello");
-        (await crudSetNl.GetStringAsync("Greeting", TestContext.CancellationToken)).Value.Should().Be("Hallo");
-        (await otherSet.GetStringAsync("Greeting", TestContext.CancellationToken)).Value.Should().Be("Other-Hello",
-            "each resource-set handle stays bound to its own resource set and culture (no shared-context contamination)");
-
-        // Missing vs existing strings through store and resource-set paths.
-        (await store.GetStringAsync("CrudSet", "en-US", "Greeting", TestContext.CancellationToken)).Value.Should().Be("Hello");
-        var missing = await store.GetStringAsync("CrudSet", "en-US", "Missing", TestContext.CancellationToken);
-        missing.IsMissing().Should().BeTrue("a missing string surfaces the canonical missing entry");
-        (await crudSet.GetStringAsync("Missing", TestContext.CancellationToken)).IsMissing().Should().BeTrue();
-
-        // Synchronous probe paths.
-        store.TryGetResourceSet("CrudSet", "en-US", out var syncSet).Should().BeTrue();
-        syncSet.Should().NotBeNull();
-        syncSet!.ResourceSet.Should().Be("CrudSet");
-        syncSet.Culture.Should().Be("en-US");
-        store.TryGetResourceSet("CrudSet", "de-DE", out _).Should().BeFalse();
-        store.TryGetString("CrudSet", "en-US", "Greeting", out var syncEntry).Should().BeTrue();
-        syncEntry!.Value.Should().Be("Hello");
-        store.TryGetString("CrudSet", "en-US", "Missing", out _).Should().BeFalse();
-
-        // All-string retrieval for a single resource set.
-        (await store.GetAllStringsAsync("CrudSet", "en-US", TestContext.CancellationToken))
-            .Keys.Should().BeEquivalentTo("Greeting");
-
-        // Culture-wide retrieval merges every set for the culture, so a shared key
-        // (here "Greeting" in CrudSet and OtherSet) must merge instead of throwing.
-        var cultureSnapshot = await store.GetAllStringsForCultureAsync("en-US", TestContext.CancellationToken);
-        cultureSnapshot.Keys.Should().BeEquivalentTo("Greeting", "Shared");
-        cultureSnapshot["Shared"].Value.Should().Be("Other-Shared");
-        _greetingCandidates.Should().Contain(cultureSnapshot["Greeting"].Value);
-
-        (await store.GetSupportedCulturesAsync(TestContext.CancellationToken)).Should().BeEquivalentTo("en-US", "nl-NL");
-
-        // Deterministic repeated access.
-        (await store.GetStringAsync("CrudSet", "en-US", "Greeting", TestContext.CancellationToken)).Value.Should().Be("Hello");
-        (await store.GetStringAsync("CrudSet", "en-US", "Greeting", TestContext.CancellationToken)).Value.Should().Be("Hello");
-
-        // Add single.
-        var world = new LocalizedStringEntry(Guid.NewGuid(), "CrudSet", "en-US", "World", "World-Value");
-        await crudSet.AddAsync(world, TestContext.CancellationToken);
-        (await store.GetStringAsync("CrudSet", "en-US", "World", TestContext.CancellationToken)).Value.Should().Be("World-Value");
-
-        // Add bulk.
-        var bulkA = new LocalizedStringEntry(Guid.NewGuid(), "CrudSet", "en-US", "BulkA", "A-Value");
-        var bulkB = new LocalizedStringEntry(Guid.NewGuid(), "CrudSet", "en-US", "BulkB", "B-Value");
-        await crudSet.AddAsync([bulkA, bulkB], TestContext.CancellationToken);
-        (await store.GetStringAsync("CrudSet", "en-US", "BulkA", TestContext.CancellationToken)).Value.Should().Be("A-Value");
-        (await store.GetStringAsync("CrudSet", "en-US", "BulkB", TestContext.CancellationToken)).Value.Should().Be("B-Value");
-
-        // Update single.
-        world.Value = "World-Updated";
-        await crudSet.UpdateAsync(world, TestContext.CancellationToken);
-        (await store.GetStringAsync("CrudSet", "en-US", "World", TestContext.CancellationToken)).Value.Should().Be("World-Updated");
-
-        // Update bulk.
-        bulkA.Value = "A-Updated";
-        bulkB.Value = "B-Updated";
-        await crudSet.UpdateAsync([bulkA, bulkB], TestContext.CancellationToken);
-        (await store.GetStringAsync("CrudSet", "en-US", "BulkA", TestContext.CancellationToken)).Value.Should().Be("A-Updated");
-        (await store.GetStringAsync("CrudSet", "en-US", "BulkB", TestContext.CancellationToken)).Value.Should().Be("B-Updated");
-
-        // Delete single.
-        await crudSet.DeleteAsync(world, TestContext.CancellationToken);
-        (await store.GetStringAsync("CrudSet", "en-US", "World", TestContext.CancellationToken)).IsMissing().Should().BeTrue();
-
-        // Delete bulk.
-        await crudSet.DeleteAsync([bulkA, bulkB], TestContext.CancellationToken);
-        (await store.GetStringAsync("CrudSet", "en-US", "BulkA", TestContext.CancellationToken)).IsMissing().Should().BeTrue();
-        (await store.GetStringAsync("CrudSet", "en-US", "BulkB", TestContext.CancellationToken)).IsMissing().Should().BeTrue();
-        (await store.GetAllStringsAsync("CrudSet", "en-US", TestContext.CancellationToken)).Keys.Should().BeEquivalentTo("Greeting");
-
-        // Resource-set lifecycle: removing the last persisted row ends the set's existence.
-        var seededGreeting = (await crudSet.GetAllStringsAsync(TestContext.CancellationToken)).Single(static e => e.Key == "Greeting").Value;
-        await crudSet.DeleteAsync(seededGreeting, TestContext.CancellationToken);
-        (await store.GetResourceSetAsync("CrudSet", "en-US", TestContext.CancellationToken)).Should().BeNull(
-            "a resource set exists only while it has persisted entries");
-        var enUsSets = await store.GetResourceSetsAsync("en-US", TestContext.CancellationToken);
-        enUsSets.Select(static set => set.ResourceSet).Should().NotContain("CrudSet");
-        enUsSets.Select(static set => set.ResourceSet).Should().Contain("OtherSet");
-    }
-
-    /// <summary>
     /// Verifies that ef core store exception propagation and cancellation against real sql server.
     /// </summary>
     [TestMethod]
@@ -283,24 +146,30 @@ public class EntityFrameworkCoreRuntimeTests {
         }
 
         var store = provider.GetRequiredService<ILocalizationStore>();
+        var admin = provider.GetRequiredService<IResourceAdminStore>();
 
-        // Write failures propagate rather than being converted into a silent miss.
-        var exSet = (await store.GetResourceSetAsync("ExSet", "en-US", TestContext.CancellationToken))!;
-        var existing = await store.GetStringAsync("ExSet", "en-US", "Key", TestContext.CancellationToken);
-        Func<Task> duplicateKeyAdd = () => exSet.AddAsync(
-            new LocalizedStringEntry(existing.Id, "ExSet", "en-US", "Other", "Other-Value"),
+        // Governed writes report an existing key as a conflict, never as a silent overwrite.
+        var duplicate = await admin.CreateEntryAsync(
+            "ExSet",
+            "en-US",
+            "Key",
+            "Duplicate-Value",
+            new ResourceAdminOptions { Actor = "ef-core-runtime-test" },
             TestContext.CancellationToken);
 
-        await duplicateKeyAdd.Should().ThrowAsync<DbUpdateException>("a duplicate primary key must fail loudly");
+        duplicate.Applied.Should().BeFalse("an existing key must be reported as a conflict");
+        duplicate.Conflict.Should().NotBeNull();
+        (await store.GetStringAsync("ExSet", "en-US", "Key", TestContext.CancellationToken)).Value.Should().Be("Value");
 
-        (await store.GetStringAsync("ExSet", "en-US", "Other", TestContext.CancellationToken)).IsMissing().Should().BeTrue(
-            "the failed insert must not leak a partial row into the store");
-
-        // Write cancellation is honored on the resource-set path.
+        // Cancellation is honored by the governed write path.
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
-        Func<Task> cancelledAdd = () => exSet.AddAsync(
-            new LocalizedStringEntry(Guid.NewGuid(), "ExSet", "en-US", "Cancelled", "Never"),
+        Func<Task> cancelledAdd = () => admin.CreateEntryAsync(
+            "ExSet",
+            "en-US",
+            "Cancelled",
+            "Never",
+            new ResourceAdminOptions { Actor = "ef-core-runtime-test" },
             cancellation.Token);
 
         await cancelledAdd.Should().ThrowAsync<OperationCanceledException>();
@@ -323,7 +192,7 @@ public class EntityFrameworkCoreRuntimeTests {
     private static string RequireEnvironment() {
         var value = Environment.GetEnvironmentVariable(SQLSERVER_CONNECTION_ENV);
         if(string.IsNullOrWhiteSpace(value)) {
-            Assert.Inconclusive($"set {SQLSERVER_CONNECTION_ENV} to a connection string to run the EF Core runtime test");
+            throw new AssertInconclusiveException($"set {SQLSERVER_CONNECTION_ENV} to a connection string to run the EF Core runtime test");
         }
 
         return value;

@@ -49,23 +49,16 @@ Core في الآباء.
 وجد الاسم نفسه في أكثر من مجموعة، تدمجها التنفيذات؛ ويسمح مخزن EF للإدخالات اللاحقة بالكتابة
 فوق السابقة. وهي ليست خريطة مؤهلة بالمجموعة.
 
-### CRUD منخفض المستوى لمجموعة الموارد
+### عرض مجموعة الموارد
 
-يكشف <code dir="ltr">ILocalizationResourceSet</code> الدوال
+<code dir="ltr">ILocalizationResourceSet</code> عرض للقراءة فقط لمجموعة موارد وثقافة واحدة. يكشف
 <code dir="ltr">GetStringAsync</code> و<code dir="ltr">GetAllStringsAsync</code> و
-<code dir="ltr">TryGetString</code> و<code dir="ltr">AddAsync</code> و
-<code dir="ltr">UpdateAsync</code> و<code dir="ltr">DeleteAsync</code>، مع تحميلات لإدخال واحد
-وتحميلات قابلة للتعداد. هذه عمليات دورة الحياة منخفضة المستوى. وهي مفيدة للبذر والاستيراد
-الجماعي والاختبارات.
-
-لكنها **ليست** مسار الإدارة المحكوم. لا يتحقق CRUD الخام عبر
-<code dir="ltr">ResourceAdminValidation</code>، ولا يبلّغ عن التعارضات في
-<code dir="ltr">ResourceAdminResult</code>، ولا يرفع أحداث تدقيق، وليس مُصدَّراً بإصدار. ويوثّق
-مخزن EF هذا الحد صراحةً: كتابات مجموعات الموارد الخام خارج نموذج المساءلة.
+<code dir="ltr">TryGetString</code>؛ والكتابة ليست جزءاً من هذا العقد. تمر كل تعديلات الكتالوج عبر
+<code dir="ltr">IResourceAdminStore</code>، الذي يتحقق ويبلّغ عن التعارضات ويرفع حدث التدقيق
+ويسجّل التاريخ.
 
 يمكن تمثيل المجموعات المفقودة بـ <code dir="ltr">EmptyLocalizationResourceSet</code>، وهي قيمة
-حارسة للقراءة فقط تعيد إدخالات مفقودة وترمي <code dir="ltr">NotSupportedException</code> من
-دوال التعديل. ويستخدمها جسر ASP.NET Core لغياب مؤقت كي لا يفشل البحث.
+حارسة للقراءة فقط تعيد إدخالات مفقودة. ويستخدمها جسر ASP.NET Core لغياب مؤقت كي لا يفشل البحث.
 
 ## جسر ASP.NET Core
 
@@ -221,8 +214,8 @@ _ = await synchronizer.SynchronizeAsync(declarations,
 - لا ينسّق ذلك البوابة كتاباً خارج العملية. يستخدم عدّاد الإصدار تحديثاً شرطياً، لكن تفرد
   المفاتيح وترتيبها يعتمدان على مخططك؛ أضف قيوداً أو سلسل الكتاب خارجياً. القيم المحفوظة
   <code dir="ltr">Sequence</code> و<code dir="ltr">Version</code>، لا الوقت الفعلي، هي المرجع.
-- CRUD الخام لـ <code dir="ltr">ILocalizationResourceSet</code> غير محكوم كالمسار المحكوم؛ لا
-  تخلطهما.
+- عقد <code dir="ltr">ILocalizationResourceSet</code> للقراءة فقط؛ ولا مسار كتابة إلا
+  <code dir="ltr">IResourceAdminStore</code>.
 - مزخرفات الذاكرة المؤقتة لكل عملية: يستخدم
   <code dir="ltr">CachedLocalizationStoreDecorator</code> الواجهة
   <code dir="ltr">IMemoryCache</code>، ويستخدم
@@ -261,9 +254,8 @@ await synchronizer.SynchronizeAsync(declarations, options);
 **مأزق:** توقع أن يغذّي المخزن <code dir="ltr">IMessageLocalizer</code>؛ أبقِ المسارين متوافقين
 عن قصد.
 
-**مأزق:** استخدام CRUD الخام لـ <code dir="ltr">ILocalizationResourceSet</code> في التعديلات
-الإدارية. إنه يتجاوز التحقق والإبلاغ عن التعارضات والتدقيق والإصدار. استخدم
-<code dir="ltr">IResourceAdminStore</code> أو المزامن للتغييرات المحكومة.
+**مأزق:** محاولة الكتابة عبر <code dir="ltr">ILocalizationResourceSet</code>؛ العقد للقراءة فقط.
+استخدم <code dir="ltr">IResourceAdminStore</code> أو المزامن للتغييرات المحكومة.
 
 **مأزق:** إنشاء ثقافات هدف مفقودة كسلاسل فارغة "لاستكمال" المصفوفة. القيم الفارغة قيم مخزّنة
 صالحة وتكبت الارتداد، لذا قد تعرض الواجهة فراغاً بدلاً من اللغة الافتراضية. اتركها غائبة ما لم

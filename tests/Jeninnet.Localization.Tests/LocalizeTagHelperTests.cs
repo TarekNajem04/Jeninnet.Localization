@@ -30,7 +30,7 @@ public class LocalizeTagHelperTests {
         Render(Output).Should().Be("<b>Catalog</b>", "the resolved template renders as trusted markup");
         Output.TagName.Should().BeNull("the <loc> element is removed from the output");
         Output.Attributes.Should().BeEmpty("the key/arguments attributes never leak into the HTML");
-        Assert.AreSequenceEqual([("heading", "en")], Provider.Requests, "the key resolves through the canonical pipeline");
+        Provider.Requests.Should().Equal([("heading", "en")], "the key resolves through the canonical pipeline");
     }
 
     /// <summary>
@@ -78,9 +78,8 @@ public class LocalizeTagHelperTests {
         });
 
         compared.TagHelper.Should().Be(compared.Bridge, "the tag helper resolves through the bridge (no duplicated logic)");
-        Assert.AreSequenceEqual(
+        Provider.Requests.Should().Equal(
             comparisonProvider.Requests,
-            Provider.Requests,
             "both walk the identical canonical fallback chain (fr-CA → fr → en default) in order");
     }
 
@@ -97,7 +96,7 @@ public class LocalizeTagHelperTests {
         });
 
         content.Should().Be("Hello Lina!", "the en default-culture template resolves through the canonical chain");
-        Assert.AreSequenceEqual([("greet", "fr-CA"), ("greet", "fr"), ("greet", "en")], Provider.Requests);
+        Provider.Requests.Should().Equal(("greet", "fr-CA"), ("greet", "fr"), ("greet", "en"));
     }
 
     // ------------------------------------------------------------- fallback freeze

@@ -11,6 +11,7 @@ global using System.Globalization;
 global using System.Reflection;
 global using System.Text.Json;
 global using System.Xml.Linq;
+global using Jeninnet.Assertions;
 global using Jeninnet.Localization.Abstractions;
 global using Jeninnet.Localization.Abstractions.Store;
 global using Jeninnet.Localization.Integrations.DataAnnotations;

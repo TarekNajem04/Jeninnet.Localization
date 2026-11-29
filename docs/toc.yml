@@ -17,6 +17,8 @@
       href: en/01-getting-started/03-quick-start.md
     - name: Mental model
       href: en/01-getting-started/04-mental-model.md
+    - name: Adoption boundaries
+      href: en/01-getting-started/05-adoption-boundaries.md
 
 - name: Guides
   items:

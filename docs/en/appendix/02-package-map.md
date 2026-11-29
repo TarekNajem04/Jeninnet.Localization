@@ -2,12 +2,13 @@
 
 There are 44 packable projects in the repository. Every one has the same identity rule: project
 name equals assembly name equals root namespace equals package id, and the solution version is
-`1.0.0-preview.3`. The preview.1 feed published 35 packages; preview.2 introduced the 44-package
-set by adding the `Jeninnet.Localization` discoverability metapackage, the `Providers.Ini` and
+`1.0.0`. The preview.1 feed published 35 packages; preview.2 introduced the 44-package set by
+adding the `Jeninnet.Localization` discoverability metapackage, the `Providers.Ini` and
 `Providers.Toml` catalog providers, the `Translation.DeepL` provider, the `Translation.Tms`
 connector contract with its `Translation.Tms.Crowdin` and `Translation.Tms.Weblate`
-implementations, and the `Providers.Caching` decorators. Preview.3 ships the same 44 packages with
-refreshed dependencies and the hardening work.
+implementations, and the `Providers.Caching` decorators. Preview.3 shipped the same 44 packages
+with refreshed dependencies and the hardening work; `1.0.0` freezes that set as the stable
+contract.
 Local packages can also
 be produced with `dotnet pack` into the `artifacts/` folder. Every cross-platform
 runtime package ships both `lib/net10.0` and `lib/net11.0` assets from the same
@@ -48,6 +49,7 @@ package graph is small, but NuGet resolves the transitive closure.
 | [`Jeninnet.Localization.Providers.Ini`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Ini/README.md) | Serves flat INI catalogs (`key = value`, optional `[Section]` qualifiers), one file per culture, with opt-in hot reload. | `Abstractions`, `Storage`; `DependencyInjection.Abstractions`. |
 | [`Jeninnet.Localization.Providers.Toml`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Toml/README.md) | Serves flat TOML catalogs (`key = "value"`, string-only values, optional `[Section]` qualifiers), one file per culture, with opt-in hot reload. | `Abstractions`, `Storage`; `DependencyInjection.Abstractions`. |
 | [`Jeninnet.Localization.Providers.Caching`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Caching/README.md) | In-memory and distributed TTL decorators for any message provider, with single-flight coalescing, preload, refresh, and acquisition events. | `Abstractions`; `Caching.Abstractions`, `DependencyInjection.Abstractions`, `Options`. |
+| [`Jeninnet.Localization.Providers.Composite`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Composite/README.md) | Opt-in ordered composition: each key resolves against the inner providers in construction order and the first exact non-null template wins; no merging, translation, or fallback chain. | `Abstractions`; `DependencyInjection.Abstractions`. |
 | [`Jeninnet.Localization.Providers.Xml`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Xml/README.md) | Serves XML message documents, one file per culture in multi-culture registration, with opt-in hot reload. | `Abstractions`, `Storage`; `DependencyInjection.Abstractions`. |
 | [`Jeninnet.Localization.Providers.ResX`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.ResX/README.md) | Serves embedded `.resx` resources through `ResourceManager` with exact-culture lookup. | `Abstractions`; `DependencyInjection.Abstractions`. |
 | [`Jeninnet.Localization.Providers.Satellite`](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Satellite/README.md) | Serves compiled neutral resources and satellite assemblies, including packs authored elsewhere. | `Abstractions`; `DependencyInjection.Abstractions`. |

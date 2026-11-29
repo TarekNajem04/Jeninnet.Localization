@@ -16,6 +16,7 @@
     <Folder Name="/samples/">
         <Project Path="samples/Jeninnet.Localization.Docs/Jeninnet.Localization.Docs.csproj" />
             <Project Path="samples/Jeninnet.Localization.Smoke.Aot/Jeninnet.Localization.Smoke.Aot.csproj" />
+        <Project Path="samples/Jeninnet.Localization.Sample.AdminAuthorization/Jeninnet.Localization.Sample.AdminAuthorization.csproj" />
     </Folder>
     <Folder Name="/samples/Reference Application/Shared/">
         <Project Path="samples/Jeninnet.Localization.Reference.Shared/Jeninnet.Localization.Reference.Shared.csproj" />

@@ -198,8 +198,8 @@ var asOf = await history.GetStringsAsOfVersionAsync(
 ## الحدود
 
 - **المسار المحكوم فقط.** يغطي التاريخ تعديلات
-  <code dir="ltr">IResourceAdminStore</code>. وCRUD الخام لـ
-  <code dir="ltr">ILocalizationResourceSet</code> غير مؤصَّل ولا يترك سجلات تدقيق.
+  <code dir="ltr">IResourceAdminStore</code>. وعرض
+  <code dir="ltr">ILocalizationResourceSet</code> للقراءة فقط؛ ولا كتابة خارجه.
 - **لا سجلات للتشغيل التجريبي.** التشغيل التجريبي لا يعدّل شيئاً وبالتالي لا يدقق شيئاً.
 - **لا سجلات للتعارضات.** التعديل المرفوض لا يغيّر شيئاً ولا ينتج إدخال تدقيق؛ ويُعاد التعارض في
   <code dir="ltr">ResourceAdminResult</code>.
@@ -224,8 +224,8 @@ var asOf = await history.GetStringsAsOfVersionAsync(
 **مأزق:** افتراض أن سلسلة التجزئة تثبت الأصالة ضد مهاجم متميز. إنها تكشف العبث العادي؛ ويمكن
 إعادة كتابة سلسلة غير مرساة بواسطة من يستطيع إعادة كتابة كل سجل لاحق.
 
-**مأزق:** خلط CRUD (Create, Read, Update, Delete) الخام بالتعديلات المحكومة وتوقع أثر كامل. المسار الخام لا يترك سجلات، لذا
-سيُظهر تحقيق لاحق فجوات لا تفسير لها.
+**مأزق:** تجاوز <code dir="ltr">IResourceAdminStore</code>. عرض مجموعة الموارد للقراءة فقط؛
+والكاتب الذي يصل إلى قاعدة البيانات خارج العقد المحكوم لا يترك سجلات ويُظهر فجوات لا تفسير لها.
 
 ## إلى أين بعد ذلك
 

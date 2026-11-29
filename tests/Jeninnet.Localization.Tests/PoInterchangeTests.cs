@@ -472,8 +472,8 @@ public sealed class PoInterchangeTests {
         };
 
         foreach(var (text, expected) in cases) {
-            var exception = Assert.ThrowsExactly<PoInterchangeException>(
-                () => PoCatalogInterchange.ParseDocument(text, "broken.po"));
+            Action act = () => PoCatalogInterchange.ParseDocument(text, "broken.po");
+            var exception = act.Should().ThrowExactly<PoInterchangeException>().Which;
             exception.Message.Should().Contain(expected);
             exception.FilePath.Should().Be("broken.po");
         }
@@ -518,8 +518,8 @@ public sealed class PoInterchangeTests {
             File.WriteAllText(sourcePath, "{ not json", new UTF8Encoding(false));
             File.WriteAllText(poPath, Po("Hello", "Marhaba"), new UTF8Encoding(false));
 
-            var exception = Assert.ThrowsExactly<PoInterchangeException>(
-                () => PoCatalogInterchange.ImportCatalogFiles(poPath, sourcePath, targetPath));
+            Action act = () => PoCatalogInterchange.ImportCatalogFiles(poPath, sourcePath, targetPath);
+            var exception = act.Should().ThrowExactly<PoInterchangeException>().Which;
 
             exception.FilePath.Should().Be(sourcePath, "the shared codec failure is wrapped into the public PO exception");
             exception.Message.Should().Contain("Malformed JSON catalog");

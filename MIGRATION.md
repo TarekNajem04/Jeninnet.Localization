@@ -1,7 +1,8 @@
-# Migrating to Jeninnet.Localization 1.0.0-preview.1
+# Migrating to Jeninnet.Localization 1.0.0
 
-`1.0.0-preview.1` is the first public release of Jeninnet.Localization. There is no earlier
-Jeninnet.Localization package to upgrade from.
+`1.0.0` is the first stable release of Jeninnet.Localization. If you are upgrading from
+`1.0.0-preview.3`, the only public break is the removal of the six raw resource-set write members;
+no other source change is required.
 
 This guide is for teams adopting the framework in an application that already localizes with
 `Microsoft.Extensions.Localization`, ResX resource files, `ResourceManager`, or a hand-rolled
@@ -14,10 +15,25 @@ If you are starting a new application, read
 and [Quick start](https://tareknajem04.github.io/Jeninnet.Localization/en/01-getting-started/03-quick-start.html)
 instead. Most of this guide does not apply to a greenfield project.
 
-> **Preview release.** `1.0.0-preview.1` is complete enough to build and evaluate against, but it is
-> not a stable `1.0.0`. Pin the exact preview version in your project files, review
-> [CHANGELOG.md](CHANGELOG.md) before every upgrade, and assume that a later preview may adjust the
-> public surface.
+> **Stable contract.** `1.0.0` freezes the public API. Patch releases are backward-compatible; a
+> breaking change requires a major-version decision, a baseline update, and a migration note. Review
+> [CHANGELOG.md](CHANGELOG.md) before upgrading.
+
+## 1.0.0 breaking change: raw resource-set writes removed
+
+`ILocalizationResourceSet` is read-only in `1.0.0`. The six raw write members (`AddAsync`,
+`UpdateAsync`, and `DeleteAsync`, single and enumerable overloads) are removed. Replace them with the
+governed store:
+
+| Removed | Replacement |
+|---|---|
+| `resourceSet.AddAsync(entry, …)` | `admin.CreateEntryAsync(entry.ResourceSet, entry.Culture, entry.Name, entry.Value, options, …)` |
+| `resourceSet.UpdateAsync(entry, …)` | `admin.UpdateEntryAsync(entry.ResourceSet, entry.Culture, entry.Name, entry.Value, options, …)` |
+| `resourceSet.DeleteAsync(entry, …)` | `admin.DeleteEntryAsync(entry.ResourceSet, entry.Culture, entry.Name, options, …)` |
+
+Resolve `IResourceAdminStore` from DI and inspect `ResourceAdminResult.Applied`/`Conflict` instead of
+assuming the write succeeded. For bulk seeding, use `ResourceSynchronizer` (dry-run first) or the admin
+store; do not add a replacement ungoverned write path.
 
 ---
 
@@ -69,23 +85,23 @@ The complete inventory, dependencies, and "which package do I need?" guidance ar
 
 ## 3. Install the packages
 
-Pin the exact preview version. A floating version can silently pick up a later preview:
+Pin the exact version. A floating version can silently pick up a later release:
 
 ```powershell
-dotnet add package Jeninnet.Localization.Core --version 1.0.0-preview.1
-dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0-preview.1
+dotnet add package Jeninnet.Localization.Core --version 1.0.0
+dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0
 ```
 
 For a store-backed web application:
 
 ```powershell
-dotnet add package Jeninnet.Localization.Providers.Database.EntityFrameworkCore --version 1.0.0-preview.1
-dotnet add package Jeninnet.Localization.Integrations.RequestLocalization --version 1.0.0-preview.1
-dotnet add package Jeninnet.Localization.Integrations.Mvc.Validation --version 1.0.0-preview.1
+dotnet add package Jeninnet.Localization.Providers.Database.EntityFrameworkCore --version 1.0.0
+dotnet add package Jeninnet.Localization.Integrations.RequestLocalization --version 1.0.0
+dotnet add package Jeninnet.Localization.Integrations.Mvc.Validation --version 1.0.0
 ```
 
 `dotnet add package` needs `--prerelease` when you do not pass an exact version. Passing the exact
-version is the recommended form for a preview.
+version is the recommended form.
 
 ---
 
@@ -436,7 +452,7 @@ Reference the generator as a build-time analyzer and declare `.loc.json` catalog
 ```xml
 <ItemGroup>
   <PackageReference Include="Jeninnet.Localization.Generators.Keys"
-                    Version="1.0.0-preview.1"
+                    Version="1.0.0"
                     PrivateAssets="all" />
   <AdditionalFiles Include="Localization\en.loc.json" />
   <AdditionalFiles Include="Localization\ar.loc.json" />
@@ -456,7 +472,7 @@ strings and offers a code fix when the literal matches a generated key.
 `Jeninnet.Localization.Tools.Keys` is the `jeninnet-localization-keys` command:
 
 ```powershell
-dotnet tool install --global Jeninnet.Localization.Tools.Keys --version 1.0.0-preview.1
+dotnet tool install --global Jeninnet.Localization.Tools.Keys --version 1.0.0
 
 jeninnet-localization-keys `
   --catalog ./Localization `
@@ -553,5 +569,5 @@ The migration is designed to be reversible while the old registration and catalo
 - [Package map](https://tareknajem04.github.io/Jeninnet.Localization/en/appendix/02-package-map.html)
 - [Known limitations](https://tareknajem04.github.io/Jeninnet.Localization/en/03-reference/10-known-limitations.html)
 - [Full documentation](https://tareknajem04.github.io/Jeninnet.Localization/)
-- [Release notes](https://github.com/TarekNajem04/Jeninnet.Localization/releases/tag/v1.0.0-preview.1)
+- [Release notes](https://github.com/TarekNajem04/Jeninnet.Localization/releases/tag/v1.0.0)
 - [Changelog](CHANGELOG.md)

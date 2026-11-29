@@ -117,7 +117,7 @@ return null
 | الارتداد | المطلوبة، والآباء، والافتراضية | لا شيء؛ تُستخدم المجموعة والثقافة المطلوبتان بدقة |
 | نتيجة الغياب | <code dir="ltr">null</code> من المُعرِّب | <code dir="ltr">LocalizedStringEntry</code> مع <code dir="ltr">ResourceNotFound = true</code> |
 | التنسيق | <code dir="ltr">IMessageFormatter</code> قابل للضبط | فهارس <code dir="ltr">IStringLocalizer</code> تستخدم تنسيق الإطار المركّب |
-| التغيير | لا يوجد؛ المزوّدون للقراءة فقط | CRUD (Create, Read, Update, Delete) مع مسار إدارة محكوم |
+| التغيير | لا يوجد؛ المزوّدون للقراءة فقط | قراءة فقط + مسار إدارة محكوم عبر <code dir="ltr">IResourceAdminStore</code> |
 
 يربط <code dir="ltr">CustomStringLocalizerFactory</code> اسم نوع المورد
 <code dir="ltr">Type.Name</code> (أو اسماً أساسياً صريحاً) باسم مجموعة موارد. يلتقط كل مُعرِّب

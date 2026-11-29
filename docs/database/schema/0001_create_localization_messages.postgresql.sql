@@ -9,7 +9,7 @@
 -- still has the pre-canonical ValidationMessages table, do not run this script:
 -- see ../README.md for the SQL Server rename migration and vendor limitations.
 --
--- Canonical schema (FINAL_ARCHITECTURE.md §14):
+-- Canonical schema (docs/en/04-operations/06-ef-core-store-schema.md):
 --     Table   : LocalizationMessages
 --     Columns : Id, MessageKey, Culture, Template
 --     Keys    : PRIMARY KEY (Id), UNIQUE (MessageKey, Culture)

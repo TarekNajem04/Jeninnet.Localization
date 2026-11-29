@@ -4,6 +4,9 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -37,8 +40,7 @@ public class AzureTranslationGlossaryMemoryTests {
 
         result.Should().Be("Salut Bonjour monde", "the forced term must survive a paraphrase by the machine translator");
         requestTexts.Should().BeEquivalentTo("[[g0]] world");
-        Assert.IsFalse(requestTexts![0].Contains("Hello", StringComparison.Ordinal),
-            "the forced term must be protected before the text reaches the translator");
+        requestTexts![0].Contains("Hello", StringComparison.Ordinal).Should().BeFalse("the forced term must be protected before the text reaches the translator");
         requestCount.Should().Be(1);
     }
 
@@ -551,8 +553,8 @@ public class AzureTranslationGlossaryMemoryTests {
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>A task whose result is request texts.</returns>
     private static async Task<string[]> ReadRequestTextsAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
-        var body = await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken);
-        Assert.IsNotNull(body);
+        var body = (await request.Content!.ReadFromJsonAsync<TranslationRequestBody[]>(cancellationToken: cancellationToken))!;
+        body.Should().NotBeNull();
         return [.. body.Select(static item => item.Text)];
     }
 

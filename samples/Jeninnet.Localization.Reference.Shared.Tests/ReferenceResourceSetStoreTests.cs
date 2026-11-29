@@ -4,9 +4,10 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
-namespace Jeninnet.Localization.Reference.Shared.Tests;
 
-#pragma warning disable CS0618 // These tests verify the immutable reference store rejects raw CRUD; the obsolete surface is exercised by design here.
+using Jeninnet.Assertions;
+
+namespace Jeninnet.Localization.Reference.Shared.Tests;
 
 /// <summary>
 /// Contains the reference resource set store tests.
@@ -21,12 +22,12 @@ public sealed class ReferenceResourceSetStoreTests {
     [TestMethod]
     public async Task GetResourceSetAsync_ResolvesSupportedCulturesAndRejectsOthersAsync() {
         var en = await _store.GetResourceSetAsync(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, "en", TestContext.CancellationToken);
-        Assert.IsNotNull(en);
-        Assert.AreEqual(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, en.ResourceSet);
-        Assert.AreEqual("en", en.Culture);
+        en.Should().NotBeNull();
+        en!.ResourceSet.Should().Be(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET);
+        en.Culture.Should().Be("en");
 
         var unsupported = await _store.GetResourceSetAsync(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, "fr", TestContext.CancellationToken);
-        Assert.IsNull(unsupported);
+        unsupported.Should().BeNull();
     }
 
     /// <summary>
@@ -36,10 +37,10 @@ public sealed class ReferenceResourceSetStoreTests {
     public void TryGetResourceSet_OnDemandForAnyResourceSetName() {
         var found = _store.TryGetResourceSet("Any.Resource.Set.Name", "ar-SY", out var set);
 
-        Assert.IsTrue(found);
-        Assert.IsNotNull(set);
-        Assert.AreEqual("Any.Resource.Set.Name", set.ResourceSet);
-        Assert.AreEqual("ar-SY", set.Culture);
+        found.Should().BeTrue();
+        set.Should().NotBeNull();
+        set!.ResourceSet.Should().Be("Any.Resource.Set.Name");
+        set.Culture.Should().Be("ar-SY");
     }
 
     /// <summary>
@@ -51,16 +52,16 @@ public sealed class ReferenceResourceSetStoreTests {
             ?? throw new InvalidOperationException("Expected an 'en' resource set.");
 
         var found = await set.GetStringAsync(ReferenceKeys.BOOK_PROPHET_TITLE, TestContext.CancellationToken);
-        Assert.IsFalse(found.IsMissing());
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.BOOK_PROPHET_TITLE], found.Value);
-        Assert.AreEqual(set.ResourceSet, found.ResourceSet);
-        Assert.AreEqual("en", found.Culture);
+        found.IsMissing().Should().BeFalse();
+        found.Value.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.BOOK_PROPHET_TITLE]);
+        found.ResourceSet.Should().Be(set.ResourceSet);
+        found.Culture.Should().Be("en");
 
         var regionalSet = await _store.GetResourceSetAsync(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, "ar-SY", TestContext.CancellationToken)
             ?? throw new InvalidOperationException("Expected an 'ar-SY' resource set.");
         var regional = await regionalSet.GetStringAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, TestContext.CancellationToken);
-        Assert.IsTrue(regional.IsMissing());
-        Assert.AreEqual($"[MISSING:{ReferenceKeys.DEMO_REGIONAL_NOTE}]", regional.ToString());
+        regional.IsMissing().Should().BeTrue();
+        regional.ToString().Should().Be($"[MISSING:{ReferenceKeys.DEMO_REGIONAL_NOTE}]");
     }
 
     /// <summary>
@@ -71,7 +72,7 @@ public sealed class ReferenceResourceSetStoreTests {
         var first = await _store.GetStringAsync(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, "ar", ReferenceKeys.BOOK_CAIRO_TRILOGY_TITLE, TestContext.CancellationToken);
         var second = await _store.GetStringAsync(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, "ar", ReferenceKeys.BOOK_CAIRO_TRILOGY_TITLE, TestContext.CancellationToken);
 
-        Assert.AreEqual(first.Id, second.Id);
+        second.Id.Should().Be(first.Id);
     }
 
     /// <summary>
@@ -81,7 +82,7 @@ public sealed class ReferenceResourceSetStoreTests {
     public async Task GetStringAsync_ReturnsMissingForUnknownCultureAsync() {
         var entry = await _store.GetStringAsync(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, "fr", ReferenceKeys.BOOK_PROPHET_TITLE, TestContext.CancellationToken);
 
-        Assert.IsTrue(entry.IsMissing());
+        entry.IsMissing().Should().BeTrue();
     }
 
     /// <summary>
@@ -91,8 +92,8 @@ public sealed class ReferenceResourceSetStoreTests {
     public async Task GetAllStringsAsync_ReflectsTheCultureContentAsync() {
         var entries = await _store.GetAllStringsAsync("Any.Resource.Set", "ar-SY", TestContext.CancellationToken);
 
-        Assert.HasCount(LocalizationContent.GetTemplates("ar-SY").Count, entries);
-        Assert.AreEqual(LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.APPLICATION_TITLE], entries[ReferenceKeys.APPLICATION_TITLE].Value);
+        entries.Should().HaveCount(LocalizationContent.GetTemplates("ar-SY").Count);
+        entries[ReferenceKeys.APPLICATION_TITLE].Value.Should().Be(LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.APPLICATION_TITLE]);
     }
 
     /// <summary>
@@ -102,7 +103,7 @@ public sealed class ReferenceResourceSetStoreTests {
     public async Task GetAllStringsForCultureAsync_ReflectsTheCultureContentAsync() {
         var entries = await _store.GetAllStringsForCultureAsync("en", TestContext.CancellationToken);
 
-        Assert.HasCount(LocalizationContent.GetTemplates("en").Count, entries);
+        entries.Should().HaveCount(LocalizationContent.GetTemplates("en").Count);
     }
 
     /// <summary>
@@ -112,7 +113,7 @@ public sealed class ReferenceResourceSetStoreTests {
     public async Task GetSupportedCulturesAsync_MatchesSupportedCulturesInOrderAsync() {
         var cultures = await _store.GetSupportedCulturesAsync(TestContext.CancellationToken);
 
-        Assert.AreSequenceEqual([.. ReferenceCultures.SupportedCultures], [.. cultures]);
+        cultures.Should().Equal(ReferenceCultures.SupportedCultures);
     }
 
     /// <summary>
@@ -121,25 +122,7 @@ public sealed class ReferenceResourceSetStoreTests {
     [TestMethod]
     public async Task ReloadAsync_CompletesWithoutMutationAsync() {
         await _store.ReloadAsync(TestContext.CancellationToken);
-        Assert.HasCount(LocalizationContent.GetTemplates("en").Count, await _store.GetAllStringsForCultureAsync("en", TestContext.CancellationToken));
-    }
-
-    /// <summary>
-    /// Verifies that set mutation methods throw not is supported.
-    /// </summary>
-    [TestMethod]
-    public async Task SetMutationMethods_ThrowNotSupportedAsync() {
-        var set = await _store.GetResourceSetAsync(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, "en", TestContext.CancellationToken)
-            ?? throw new InvalidOperationException("Expected an 'en' resource set.");
-        var entry = await set.GetStringAsync(ReferenceKeys.APPLICATION_TITLE, TestContext.CancellationToken);
-        LocalizedStringEntry[] entries = [entry];
-
-        await Assert.ThrowsExactlyAsync<NotSupportedException>(() => set.AddAsync(entry, TestContext.CancellationToken));
-        await Assert.ThrowsExactlyAsync<NotSupportedException>(() => set.AddAsync(entries, TestContext.CancellationToken));
-        await Assert.ThrowsExactlyAsync<NotSupportedException>(() => set.UpdateAsync(entry, TestContext.CancellationToken));
-        await Assert.ThrowsExactlyAsync<NotSupportedException>(() => set.UpdateAsync(entries, TestContext.CancellationToken));
-        await Assert.ThrowsExactlyAsync<NotSupportedException>(() => set.DeleteAsync(entry, TestContext.CancellationToken));
-        await Assert.ThrowsExactlyAsync<NotSupportedException>(() => set.DeleteAsync(entries, TestContext.CancellationToken));
+        (await _store.GetAllStringsForCultureAsync("en", TestContext.CancellationToken)).Should().HaveCount(LocalizationContent.GetTemplates("en").Count);
     }
 
     /// <summary>
@@ -150,7 +133,7 @@ public sealed class ReferenceResourceSetStoreTests {
         var set = await _store.GetResourceSetAsync(ReferenceResourceSetStore.DEFAULT_RESOURCE_SET, "ar-SY", TestContext.CancellationToken)
             ?? throw new InvalidOperationException("Expected an 'ar-SY' resource set.");
 
-        Assert.AreEqual(new CultureInfo("ar-SY"), set.GetCultureInfo());
+        set.GetCultureInfo().Should().Be(new CultureInfo("ar-SY"));
     }
 
     /// <summary>

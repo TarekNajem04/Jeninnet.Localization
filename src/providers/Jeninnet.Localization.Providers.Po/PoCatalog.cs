@@ -11,7 +11,7 @@ namespace Jeninnet.Localization.Providers.Po;
 /// </summary>
 /// <remarks>
 /// Architecture decision: the context-key encoding reuses
-/// (<c>context + '\u0004' + key</c>, EOT (End of Transmission), NGettext-compatible) so
+/// (<c>context + '\u0004' + key</c>, EOT (End of Transmission), PO-compatible) so
 /// <c>LocalizeWithContextAsync</c> interoperates without a second lookup path.
 /// Plural entries additionally keep their full <c>msgstr[]</c> array for count-aware
 /// selection through <see cref="IPluralFormMessageProvider"/>: the

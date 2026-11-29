@@ -26,7 +26,7 @@
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="Jeninnet.Localization.Generators.Keys" Version="1.0.0-preview.3" PrivateAssets="all" />
+  <PackageReference Include="Jeninnet.Localization.Generators.Keys" Version="1.0.0" PrivateAssets="all" />
 </ItemGroup>
 ```
 
@@ -182,6 +182,9 @@ MSBuild واجعل تلك الخاصية مرئية للمترجم:
 | <code dir="ltr">JLNKEY004</code> | مفتاحان متمايزان يُعقَّمان إلى معرّف C# نفسه. |
 | <code dir="ltr">JLNKEY005</code> | مفتاح لا يحتوي محارف معرّف. |
 | <code dir="ltr">JLNKEY006</code> | مساحة الأسماء المكوَّنة ليست معرّف C# منقطاً صالحاً. |
+| <code dir="ltr">JLNKEY007</code> | الكتالوج ليس مستند ResX سليم الشكل. |
+| <code dir="ltr">JLNKEY008</code> | الكتالوج ليس مستند PO سليم الشكل. |
+| <code dir="ltr">JLNKEY009</code> | الكتالوج ليس مستند XLIFF 2.0 مدعوماً. |
 
 تعامل مع هذه التشخيصات كتحقق من الكتالوج. البناء الأحمر يعني أن مجموعة المفاتيح المرجعية غامضة
 أو مشوّهة، وهذا أفضل من اكتشاف ذلك وقت التشغيل.

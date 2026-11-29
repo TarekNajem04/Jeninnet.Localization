@@ -8,6 +8,7 @@
 global using System.ComponentModel.DataAnnotations;
 global using System.Globalization;
 global using System.IO;
+global using Jeninnet.Assertions;
 global using Jeninnet.Localization.Abstractions;
 global using Jeninnet.Localization.Abstractions.Store;
 global using Jeninnet.Localization.Integrations.Blazor;

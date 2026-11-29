@@ -8,8 +8,7 @@ namespace Jeninnet.Localization.Core.Localization;
 
 /// <summary>
 /// Represents a read-only fallback localization resource set that always returns missing entries.
-/// This is used when no localized resources are found in the underlying store. Mutation methods
-/// throw <see cref="NotSupportedException"/> because this sentinel cannot store resources.
+/// This is used when no localized resources are found in the underlying store.
 /// </summary>
 /// <remarks>
 /// Initializes a new instance of the <see cref="EmptyLocalizationResourceSet"/> class.
@@ -39,32 +38,4 @@ public class EmptyLocalizationResourceSet(string resourceSet, string culture) : 
         entry = null;
         return false;
     }
-
-    #region Unsupported Write Methods
-    private const string NOT_SUPPORTED_MESSAGE = "EmptyLocalizationResourceSet does not support CRUD operations.";
-    /// <inheritdoc/>
-    public Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-    /// <inheritdoc/>
-    public Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-    /// <inheritdoc/>
-    public Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-    /// <inheritdoc/>
-    public Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-    /// <inheritdoc/>
-    public Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-    /// <inheritdoc/>
-    public Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException(NOT_SUPPORTED_MESSAGE);
-
-    #endregion Unsupported Write Methods
 }

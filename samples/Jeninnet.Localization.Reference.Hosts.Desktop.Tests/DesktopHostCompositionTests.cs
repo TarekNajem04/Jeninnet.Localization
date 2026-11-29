@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Hosts.Desktop.Tests;
 
 /// <summary>
@@ -28,7 +30,7 @@ public sealed class DesktopHostCompositionTests {
             foreach(var provider in ReferenceProviderNames.SupportedProviders) {
                 using var services = Compose(new ServiceCollection(), host, provider, temp.Path).BuildServiceProvider();
 
-                Assert.HasCount(1, services.GetServices<IInnerMessageProvider>(), $"Host {host} with provider {provider}.");
+                services.GetServices<IInnerMessageProvider>().Should().HaveCount(1, $"Host {host} with provider {provider}.");
             }
         }
     }
@@ -53,26 +55,18 @@ public sealed class DesktopHostCompositionTests {
 
         // File providers are dispatched through the culture-aware wrapper, while the in-memory table
         // provider remains a plain culture-agnostic implementation.
-        Assert.IsInstanceOfType<CultureAwareMessageProvider>(jsonProvider);
-        Assert.IsInstanceOfType<CultureAwareMessageProvider>(xmlProvider);
-        Assert.IsInstanceOfType<MemoryMessageProvider>(memoryProvider);
-        Assert.IsInstanceOfType<ResXMessageProvider>(resxProvider);
-        Assert.IsInstanceOfType<SqliteMessageProvider>(sqliteProvider);
+        jsonProvider.Should().BeAssignableTo<CultureAwareMessageProvider>();
+        xmlProvider.Should().BeAssignableTo<CultureAwareMessageProvider>();
+        memoryProvider.Should().BeAssignableTo<MemoryMessageProvider>();
+        resxProvider.Should().BeAssignableTo<ResXMessageProvider>();
+        sqliteProvider.Should().BeAssignableTo<SqliteMessageProvider>();
 
         // Each format resolves the same key to the matching per-culture content.
         var culture = new CultureInfo("ar");
-        Assert.AreEqual(
-            LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE],
-            await jsonProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, culture, TestContext.CancellationToken));
-        Assert.AreEqual(
-            LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE],
-            await xmlProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, culture, TestContext.CancellationToken));
-        Assert.AreEqual(
-            LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE],
-            await resxProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, culture, TestContext.CancellationToken));
-        Assert.AreEqual(
-            LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE],
-            await sqliteProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, culture, TestContext.CancellationToken));
+        (await jsonProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, culture, TestContext.CancellationToken)).Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE]);
+        (await xmlProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, culture, TestContext.CancellationToken)).Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE]);
+        (await resxProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, culture, TestContext.CancellationToken)).Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE]);
+        (await sqliteProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, culture, TestContext.CancellationToken)).Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE]);
     }
 
     /// <summary>
@@ -85,10 +79,10 @@ public sealed class DesktopHostCompositionTests {
         foreach(var host in _hosts) {
             using var services = Compose(new ServiceCollection(), host, ReferenceProviderNames.JSON, temp.Path).BuildServiceProvider();
 
-            Assert.IsNotNull(services.GetService<IMessageLocalizer>(), host);
-            Assert.IsNotNull(services.GetService<IMessageFormatter>(), host);
-            Assert.IsNotNull(services.GetService<ILocalizationStore>(), host);
-            Assert.IsNotNull(services.GetService<IStringLocalizer<CreateOrderRequest>>(), host);
+            services.GetService<IMessageLocalizer>().Should().NotBeNull(host);
+            services.GetService<IMessageFormatter>().Should().NotBeNull(host);
+            services.GetService<ILocalizationStore>().Should().NotBeNull(host);
+            services.GetService<IStringLocalizer<CreateOrderRequest>>().Should().NotBeNull(host);
         }
     }
 
@@ -100,15 +94,10 @@ public sealed class DesktopHostCompositionTests {
         using var temp = DesktopHostTestPaths.CreateLocalizationDirectory();
         var services = Compose(new ServiceCollection(), "BlazorHybrid", ReferenceProviderNames.JSON, temp.Path);
 
-        Assert.Contains(
-            static descriptor => descriptor.ServiceType == typeof(BlazorCultureService) && descriptor.Lifetime == ServiceLifetime.Scoped, services,
-            "the Blazor Hybrid host resolves the culture service from the WebView scope so its JavaScript interop has a WebView context");
-        Assert.Contains(
-            static descriptor => descriptor.ServiceType == typeof(IBlazorCultureStore) &&
+        services.Should().Contain(static descriptor => descriptor.ServiceType == typeof(BlazorCultureService) && descriptor.Lifetime == ServiceLifetime.Scoped, "the Blazor Hybrid host resolves the culture service from the WebView scope so its JavaScript interop has a WebView context");
+        services.Should().Contain(static descriptor => descriptor.ServiceType == typeof(IBlazorCultureStore) &&
                 descriptor.ImplementationType == typeof(BlazorLocalStorageCultureStore) &&
-                descriptor.Lifetime == ServiceLifetime.Scoped,
-            services,
-            "the Blazor Hybrid host wires the local-storage culture store in the WebView scope");
+                descriptor.Lifetime == ServiceLifetime.Scoped, "the Blazor Hybrid host wires the local-storage culture store in the WebView scope");
     }
 
     /// <summary>
@@ -126,14 +115,14 @@ public sealed class DesktopHostCompositionTests {
                 var localizer = services.GetRequiredService<IStringLocalizer<CreateOrderRequest>>();
 
                 var value = localizer[ReferenceKeys.CATALOG_HEADING].Value;
-                Assert.AreEqual(LocalizationContent.GetTemplates("ar")[ReferenceKeys.CATALOG_HEADING], value, host);
+                value.Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.CATALOG_HEADING], host);
             }
         }
         finally {
             CultureInfo.CurrentUICulture = originalUiCulture;
         }
 
-        Assert.AreEqual(originalUiCulture, CultureInfo.CurrentUICulture);
+        CultureInfo.CurrentUICulture.Should().Be(originalUiCulture);
     }
 
     /// <summary>
@@ -153,17 +142,14 @@ public sealed class DesktopHostCompositionTests {
                     ReferenceKeys.CATALOG_HEADING,
                     new Dictionary<string, object?>(),
                     new CultureInfo("ar"), TestContext.CancellationToken);
-                Assert.AreEqual(
-                    LocalizationContent.GetTemplates(ReferenceCultures.DEFAULT_CULTURE)[ReferenceKeys.CATALOG_HEADING],
-                    value,
-                    host);
+                value.Should().Be(LocalizationContent.GetTemplates(ReferenceCultures.DEFAULT_CULTURE)[ReferenceKeys.CATALOG_HEADING], host);
             }
         }
         finally {
             CultureInfo.CurrentUICulture = originalUiCulture;
         }
 
-        Assert.AreEqual(originalUiCulture, CultureInfo.CurrentUICulture);
+        CultureInfo.CurrentUICulture.Should().Be(originalUiCulture);
     }
 
     /// <summary>
@@ -172,10 +158,11 @@ public sealed class DesktopHostCompositionTests {
     [TestMethod]
     public void EveryDesktopHostComposition_RejectsUnknownProvidersAndIsEmptyWhenTranslationIsNoLongerDeferred() {
         foreach(var host in _hosts) {
-            _ = Assert.ThrowsExactly<ArgumentException>(() => Compose(new ServiceCollection(), host, "Bogus", string.Empty));
+            Action act = () => Compose(new ServiceCollection(), host, "Bogus", string.Empty);
+            act.Should().ThrowExactly<ArgumentException>();
         }
 
-        Assert.IsEmpty(ReferenceProviderNames.DeferredProviders, "Translation providers are credential-gated and must not be deferred.");
+        ReferenceProviderNames.DeferredProviders.Should().BeEmpty("Translation providers are credential-gated and must not be deferred.");
     }
 
     /// <summary>
@@ -187,8 +174,8 @@ public sealed class DesktopHostCompositionTests {
         // server provider selection is a configuration error rather than a supported composition.
         foreach(var host in _hosts) {
             foreach(var provider in ReferenceProviderNames.InfrastructureGatedProviders) {
-                _ = Assert.ThrowsExactly<InvalidOperationException>(() =>
-                    Compose(new ServiceCollection(), host, provider, string.Empty));
+                Action act = () => Compose(new ServiceCollection(), host, provider, string.Empty);
+                act.Should().ThrowExactly<InvalidOperationException>();
             }
         }
     }
@@ -202,8 +189,8 @@ public sealed class DesktopHostCompositionTests {
         // so a translation provider selection without an API key is a configuration error.
         foreach(var host in _hosts) {
             foreach(var provider in ReferenceProviderNames.CredentialGatedProviders) {
-                _ = Assert.ThrowsExactly<InvalidOperationException>(() =>
-                    Compose(new ServiceCollection(), host, provider, string.Empty));
+                Action act = () => Compose(new ServiceCollection(), host, provider, string.Empty);
+                act.Should().ThrowExactly<InvalidOperationException>();
             }
         }
     }
@@ -219,7 +206,8 @@ public sealed class DesktopHostCompositionTests {
             var services = new ServiceCollection();
             _ = Compose(services, host, ReferenceProviderNames.JSON, temp.Path);
 
-            _ = Assert.ThrowsExactly<InvalidOperationException>(() => Compose(services, host, ReferenceProviderNames.JSON, temp.Path));
+            Action act = () => Compose(services, host, ReferenceProviderNames.JSON, temp.Path);
+            act.Should().ThrowExactly<InvalidOperationException>();
         }
     }
 
@@ -234,15 +222,15 @@ public sealed class DesktopHostCompositionTests {
             using var services = Compose(new ServiceCollection(), host, ReferenceProviderNames.SQLITE, temp.Path).BuildServiceProvider();
 
             var providers = services.GetServices<IInnerMessageProvider>().ToArray();
-            Assert.HasCount(1, providers, host);
-            Assert.IsInstanceOfType<SqliteMessageProvider>(providers[0], host);
-            Assert.IsFalse(providers[0] is MemoryMessageProvider, host);
-            Assert.IsFalse(providers[0] is ResXMessageProvider, host);
+            providers.Should().HaveCount(1, host);
+            providers[0].Should().BeAssignableTo<SqliteMessageProvider>(host);
+            (providers[0] is MemoryMessageProvider).Should().BeFalse(host);
+            (providers[0] is ResXMessageProvider).Should().BeFalse(host);
 
-            Assert.IsNotNull(services.GetService<IMessageLocalizer>(), host);
-            Assert.IsNotNull(services.GetService<IMessageFormatter>(), host);
-            Assert.IsNotNull(services.GetService<ILocalizationStore>(), host);
-            Assert.IsNotNull(services.GetService<IStringLocalizer<CreateOrderRequest>>(), host);
+            services.GetService<IMessageLocalizer>().Should().NotBeNull(host);
+            services.GetService<IMessageFormatter>().Should().NotBeNull(host);
+            services.GetService<ILocalizationStore>().Should().NotBeNull(host);
+            services.GetService<IStringLocalizer<CreateOrderRequest>>().Should().NotBeNull(host);
         }
     }
 

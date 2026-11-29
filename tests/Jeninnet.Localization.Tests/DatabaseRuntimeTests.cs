@@ -35,7 +35,7 @@ public partial class DatabaseRuntimeTests {
         // Isolated database + canonical schema, created and seeded directly as test setup.
         await using(var setup = new MySqlConnection(baseConnection)) {
             if(await TryOpenAsync(setup) is { } openError) {
-                Assert.Inconclusive($"the database engine runtime environment unavailable ({SanitizeDiagnostic(openError)})");
+                throw new AssertInconclusiveException($"the database engine runtime environment unavailable ({SanitizeDiagnostic(openError)})");
             }
 
             await ExecuteAsync(setup, $"CREATE DATABASE IF NOT EXISTS `{database}`", TestContext.CancellationToken);
@@ -83,7 +83,7 @@ public partial class DatabaseRuntimeTests {
         // Isolated database + canonical schema, created and seeded directly as test setup.
         await using(var setup = new NpgsqlConnection(baseConnection)) {
             if(await TryOpenAsync(setup) is { } openError) {
-                Assert.Inconclusive($"the database engine runtime environment unavailable ({SanitizeDiagnostic(openError)})");
+                throw new AssertInconclusiveException($"the database engine runtime environment unavailable ({SanitizeDiagnostic(openError)})");
             }
 
             await ExecuteAsync(setup, $"SELECT 1 FROM pg_database WHERE datname = '{database}'", TestContext.CancellationToken);
@@ -101,7 +101,7 @@ public partial class DatabaseRuntimeTests {
         var connectionString = WithDatabase(baseConnection, database);
         await using(var setup = new NpgsqlConnection(connectionString)) {
             if(await TryOpenAsync(setup) is { } openError) {
-                Assert.Inconclusive($"the database engine runtime environment unavailable ({SanitizeDiagnostic(openError)})");
+                throw new AssertInconclusiveException($"the database engine runtime environment unavailable ({SanitizeDiagnostic(openError)})");
             }
 
             await ExecuteAsync(setup, $"""
@@ -149,7 +149,7 @@ public partial class DatabaseRuntimeTests {
         // login (the R29 tests must run under the same minimal permissions as the production user).
         await using(var setup = new SqlConnection(connectionString)) {
             if(await TryOpenAsync(setup) is { } openError) {
-                Assert.Inconclusive($"the database engine runtime environment unavailable ({SanitizeDiagnostic(openError)})");
+                throw new AssertInconclusiveException($"the database engine runtime environment unavailable ({SanitizeDiagnostic(openError)})");
             }
 
             await ExecuteAsync(setup, $"""
@@ -221,7 +221,7 @@ public partial class DatabaseRuntimeTests {
     private static string RequireEnvironment(string name) {
         var value = Environment.GetEnvironmentVariable(name);
         if(string.IsNullOrWhiteSpace(value)) {
-            Assert.Inconclusive($"set {name} to a connection string to run the real-engine runtime test");
+            throw new AssertInconclusiveException($"set {name} to a connection string to run the real-engine runtime test");
         }
 
         return value;

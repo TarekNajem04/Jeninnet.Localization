@@ -128,23 +128,15 @@ It is a poor fit if you need the library to be a full translation management sys
 multiple providers to merge at runtime, or if you expect the resource-set store and the message
 pipeline to be interchangeable.
 
-## Honest positioning
+## Scope
 
-The .NET ecosystem already has localization options. Comparing approaches is more useful than
-comparing feature checklists.
+This library is a localization runtime and a catalog boundary. It supplies an implementation of
+`IStringLocalizer` over a localization store, a message pipeline with explicit culture fallback,
+exact-match providers, formatted templates, and build-time tooling for keys, parity, and interchange.
 
-| Approach | What it does well | Where this library differs |
-|---|---|---|
-| Framework `IStringLocalizer` with ResX | Familiar, tool-supported, tight ASP.NET Core integration | This library implements the same abstraction over a store, and adds a separate message pipeline with explicit fallback, exact-match providers, and catalog tooling. It does not replace the framework abstraction; it supplies an implementation. |
-| Direct `ResourceManager` access | Simple for assemblies that already have resources; satellite probing is built in | The message pipeline makes culture fallback explicit and testable, and lets the same keys be served by files, databases, or translation providers. ResX and satellite providers still use `ResourceManager` underneath. |
-| Gettext/PO tooling | Mature translator tooling, contexts, plural forms, MO binaries | The PO provider reads PO text and MO binaries, and exposes gettext-shaped context and plural APIs while keeping the localizer's fallback algorithm. The library does not ship a PO editor. |
-| Store-centric admin catalogs | Editable runtime strings, workflow around content | The store is part of this library, but it is deliberately separate from the message provider. The governed path adds validation, conflicts, dry-run, audit, history, and notes. |
-| ICU (International Components for Unicode)/MessageFormat libraries | Rich plural, select, number, and date formatting | `IcuMessageFormatter` covers a documented ICU subset with culture-aware formatting. It is opt-in and composes with the default formatter. Project Fluent syntax is a documented non-goal. |
-| Translation management systems | Translator collaboration, review, terminology, billing | This library is the runtime and catalog boundary, not the TMS. Interchange codecs and translator notes let a TMS exchange data with it. |
-
-The comparison is about approach, not superiority. A small application can be well served by
-plain ResX and the framework localizer. A large application with several hosts, runtime-editable
-catalogs, or strict audit requirements gets more value from an explicit model.
+It is not a translation management system, not a PO editor, and not a provider-merging layer. Those
+boundaries are deliberate; [known limitations](../03-reference/10-known-limitations.md) states the
+consequences.
 
 ## A worked example
 

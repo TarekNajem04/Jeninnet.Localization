@@ -4,6 +4,9 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Shared.Tests;
 
 /// <summary>
@@ -18,8 +21,8 @@ public sealed class LocalizationContentTests {
     public void CultureCodes_MatchSupportedCulturesInRegistrationOrder() {
         var codes = LocalizationContent.CultureCodes.ToArray();
 
-        Assert.HasCount(3, codes);
-        Assert.AreSequenceEqual([.. ReferenceCultures.SupportedCultures], codes);
+        codes.Should().HaveCount(3);
+        codes.Should().Equal(ReferenceCultures.SupportedCultures);
     }
 
     /// <summary>
@@ -29,7 +32,7 @@ public sealed class LocalizationContentTests {
     public void EveryCultureContainsAllRequiredKeys() {
         foreach(var culture in ReferenceCultures.SupportedCultures) {
             var templates = LocalizationContent.GetTemplates(culture);
-            Assert.IsNotEmpty(templates, $"Culture '{culture}' resolved to empty content.");
+            templates.Should().NotBeEmpty($"Culture '{culture}' resolved to empty content.");
         }
     }
 
@@ -40,7 +43,7 @@ public sealed class LocalizationContentTests {
     public void MissingEverywhere_IsAbsentFromEveryCulture() {
         foreach(var culture in ReferenceCultures.SupportedCultures) {
             var found = LocalizationContent.TryGetString(culture, ReferenceKeys.DEMO_MISSING_EVERYWHERE, out _);
-            Assert.IsFalse(found, $"Culture '{culture}' must not define {ReferenceKeys.DEMO_MISSING_EVERYWHERE}.");
+            found.Should().BeFalse($"Culture '{culture}' must not define {ReferenceKeys.DEMO_MISSING_EVERYWHERE}.");
         }
     }
 
@@ -49,9 +52,9 @@ public sealed class LocalizationContentTests {
     /// </summary>
     [TestMethod]
     public void Showcase_ExistsOnlyInTheDefaultCulture() {
-        Assert.IsTrue(LocalizationContent.TryGetString("en", ReferenceKeys.DEMO_SHOWCASE, out _));
-        Assert.IsFalse(LocalizationContent.TryGetString("ar", ReferenceKeys.DEMO_SHOWCASE, out _));
-        Assert.IsFalse(LocalizationContent.TryGetString("ar-SY", ReferenceKeys.DEMO_SHOWCASE, out _));
+        LocalizationContent.TryGetString("en", ReferenceKeys.DEMO_SHOWCASE, out _).Should().BeTrue();
+        LocalizationContent.TryGetString("ar", ReferenceKeys.DEMO_SHOWCASE, out _).Should().BeFalse();
+        LocalizationContent.TryGetString("ar-SY", ReferenceKeys.DEMO_SHOWCASE, out _).Should().BeFalse();
     }
 
     /// <summary>
@@ -59,9 +62,9 @@ public sealed class LocalizationContentTests {
     /// </summary>
     [TestMethod]
     public void RegionalNote_ExistsInDefaultAndParentButNotRegionalCulture() {
-        Assert.IsTrue(LocalizationContent.TryGetString("en", ReferenceKeys.DEMO_REGIONAL_NOTE, out _));
-        Assert.IsTrue(LocalizationContent.TryGetString("ar", ReferenceKeys.DEMO_REGIONAL_NOTE, out _));
-        Assert.IsFalse(LocalizationContent.TryGetString("ar-SY", ReferenceKeys.DEMO_REGIONAL_NOTE, out _));
+        LocalizationContent.TryGetString("en", ReferenceKeys.DEMO_REGIONAL_NOTE, out _).Should().BeTrue();
+        LocalizationContent.TryGetString("ar", ReferenceKeys.DEMO_REGIONAL_NOTE, out _).Should().BeTrue();
+        LocalizationContent.TryGetString("ar-SY", ReferenceKeys.DEMO_REGIONAL_NOTE, out _).Should().BeFalse();
     }
 
     /// <summary>
@@ -72,12 +75,15 @@ public sealed class LocalizationContentTests {
         var regional = LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION];
         var standard = LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION];
 
-        Assert.AreNotEqual(standard, regional);
+        regional.Should().NotBe(standard);
     }
 
     /// <summary>
     /// Verifies that get templates throws for unsupported culture.
     /// </summary>
     [TestMethod]
-    public void GetTemplates_ThrowsForUnsupportedCulture() => _ = Assert.ThrowsExactly<KeyNotFoundException>(() => LocalizationContent.GetTemplates("fr"));
+    public void GetTemplates_ThrowsForUnsupportedCulture() {
+        Action act = () => LocalizationContent.GetTemplates("fr");
+        act.Should().ThrowExactly<KeyNotFoundException>();
+    }
 }

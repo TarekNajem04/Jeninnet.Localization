@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 // BL0016 (guard JS interop calls) misfires on the RecordingJsRuntime test fake:
@@ -71,7 +73,8 @@ public class BlazorLocalizationTests {
         var services = new ServiceCollection();
         services.AddBlazorServerLocalization();
 
-        var exception = Assert.ThrowsExactly<InvalidOperationException>(() => services.AddBlazorServerLocalization());
+        Action act = () => services.AddBlazorServerLocalization();
+        var exception = act.Should().ThrowExactly<InvalidOperationException>().Which;
 
         exception.Message.Should().Contain("already registered");
     }
@@ -527,7 +530,8 @@ public class BlazorLocalizationTests {
         var raised = 0;
         service.CultureChanged += (_, _) => raised++;
 
-        var exception = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => service.SetCultureAsync("ar", TestContext.CancellationToken));
+        Func<Task> act = () => service.SetCultureAsync("ar", TestContext.CancellationToken);
+        var exception = (await act.Should().ThrowExactlyAsync<InvalidOperationException>()).Which;
 
         exception.Message.Should().Contain("store failed");
         service.Culture.Should().Be("ar", "the in-process culture is applied before persistence is attempted");
@@ -544,7 +548,8 @@ public class BlazorLocalizationTests {
         var services = new ServiceCollection();
         services.AddSingleton<IInnerMessageProvider>(new FileBackedProvider());
 
-        var exception = Assert.ThrowsExactly<InvalidOperationException>(() => services.AddBlazorWasmLocalization());
+        Action act = () => services.AddBlazorWasmLocalization();
+        var exception = act.Should().ThrowExactly<InvalidOperationException>().Which;
 
         exception.Message.Should().Contain(nameof(FileBackedProvider));
         exception.Message.Should().Contain(nameof(IWasmCompatibleMessageProvider));
@@ -558,7 +563,8 @@ public class BlazorLocalizationTests {
         var services = new ServiceCollection();
         services.AddSingleton<IInnerMessageProvider>(_ => new FileBackedProvider());
 
-        var exception = Assert.ThrowsExactly<InvalidOperationException>(() => services.AddBlazorWasmLocalization());
+        Action act = () => services.AddBlazorWasmLocalization();
+        var exception = act.Should().ThrowExactly<InvalidOperationException>().Which;
 
         exception.Message.Should().Contain("factory-registered");
     }
@@ -617,8 +623,7 @@ public class BlazorLocalizationTests {
         var provider = new MemoryMessageProvider(
             new MemoryLocalizationOptions { Messages = new Dictionary<string, string>() });
 
-        Assert.IsInstanceOfType<IWasmCompatibleMessageProvider>(provider,
-            "the in-memory provider resolves templates without any I/O");
+        provider.Should().BeAssignableTo<IWasmCompatibleMessageProvider>("the in-memory provider resolves templates without any I/O");
     }
 
     // -------------------------------------------------------------------- JS bridge

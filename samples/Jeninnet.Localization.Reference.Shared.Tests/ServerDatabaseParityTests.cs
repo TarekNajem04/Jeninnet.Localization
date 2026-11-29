@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Shared.Tests;
 
 /// <summary>
@@ -51,7 +53,7 @@ public sealed class ServerDatabaseParityTests {
     private static async Task VerifyVendorParityAsync(ReferenceServerVendor vendor, string environmentVariable) {
         var baseConnection = Environment.GetEnvironmentVariable(environmentVariable);
         if(string.IsNullOrWhiteSpace(baseConnection)) {
-            Assert.Inconclusive($"set {environmentVariable} to a connection string to run the real {vendor} reference parity test");
+            throw new AssertInconclusiveException($"set {environmentVariable} to a connection string to run the real {vendor} reference parity test");
         }
 
         var connectionString = ReferenceServerDatabase.EnsureInitialized(vendor, baseConnection);
@@ -63,41 +65,29 @@ public sealed class ServerDatabaseParityTests {
                 var expected = LocalizationContent.TryGetString(cultureCode, key, out var value) ? value : null;
                 var actual = await provider.GetMessageTemplateAsync(key, culture);
 
-                Assert.AreEqual(expected, actual, $"Vendor '{vendor}', culture '{cultureCode}', key '{key}'.");
+                actual.Should().Be(expected, $"Vendor '{vendor}', culture '{cultureCode}', key '{key}'.");
             }
         }
 
         var arabic = new CultureInfo("ar");
         var regional = new CultureInfo("ar-SY");
 
-        Assert.IsNotNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, arabic),
-            $"Vendor '{vendor}': '{ReferenceKeys.DEMO_REGIONAL_NOTE}' must exist in 'ar'.");
-        Assert.IsNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, regional),
-            $"Vendor '{vendor}': the 'ar-SY' seed intentionally omits '{ReferenceKeys.DEMO_REGIONAL_NOTE}'.");
-        Assert.IsNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, new CultureInfo("ar-IQ")),
-            $"Vendor '{vendor}': the provider resolves only the exact requested culture; parent fallback belongs to Core.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, arabic)).Should().NotBeNull($"Vendor '{vendor}': '{ReferenceKeys.DEMO_REGIONAL_NOTE}' must exist in 'ar'.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, regional)).Should().BeNull($"Vendor '{vendor}': the 'ar-SY' seed intentionally omits '{ReferenceKeys.DEMO_REGIONAL_NOTE}'.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, new CultureInfo("ar-IQ"))).Should().BeNull($"Vendor '{vendor}': the provider resolves only the exact requested culture; parent fallback belongs to Core.");
 
         // SQL-significant key and value inserted raw, then read verbatim through the production provider.
         const string sqlSignificantKey = "greet'ing\"; --";
         const string sqlSignificantTemplate = "Hello 'World'; DROP TABLE LocalizationMessages; --";
         InsertRaw(vendor, connectionString, sqlSignificantKey, sqlSignificantTemplate);
-        Assert.AreEqual(
-            sqlSignificantTemplate,
-            await provider.GetMessageTemplateAsync(sqlSignificantKey, new CultureInfo("en")),
-            $"Vendor '{vendor}': the production provider must parameterize keys and return values verbatim.");
+        (await provider.GetMessageTemplateAsync(sqlSignificantKey, new CultureInfo("en"))).Should().Be(sqlSignificantTemplate, $"Vendor '{vendor}': the production provider must parameterize keys and return values verbatim.");
 
         await VerifyCompositionAsync(vendor, baseConnection);
 
         ReferenceServerDatabase.Reset(vendor, baseConnection);
         var recreated = ReferenceServerDatabase.EnsureInitialized(vendor, baseConnection);
         var recreatedProvider = CreateProvider(vendor, recreated);
-        Assert.AreEqual(
-            LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE],
-            await recreatedProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, arabic),
-            $"Vendor '{vendor}': re-initialization after reset must recreate equivalent canonical content.");
+        (await recreatedProvider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, arabic)).Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE], $"Vendor '{vendor}': re-initialization after reset must recreate equivalent canonical content.");
     }
 
     /// <summary>
@@ -114,10 +104,9 @@ public sealed class ServerDatabaseParityTests {
 
         await using var provider = services.BuildServiceProvider();
         var innerProviders = provider.GetServices<IInnerMessageProvider>().ToArray();
-        Assert.HasCount(1, innerProviders, $"Vendor '{vendor}' composition must register exactly one inner provider.");
-        Assert.AreEqual(
+        innerProviders.Should().HaveCount(1, $"Vendor '{vendor}' composition must register exactly one inner provider.");
+        innerProviders[0].GetType().Should().Be(
             ExpectedProviderType(vendor),
-            innerProviders[0].GetType(),
             $"Vendor '{vendor}' composition must register the matching production provider.");
 
         await AssertFormattedMessageAsync(provider, vendor);
@@ -148,7 +137,7 @@ public sealed class ServerDatabaseParityTests {
                 "ORD-0001",
                 2,
                 39.98m);
-            Assert.AreEqual(expected, orderMessage, $"Vendor '{vendor}' must feed the stored template unchanged into the canonical formatter.");
+            orderMessage.Should().Be(expected, $"Vendor '{vendor}' must feed the stored template unchanged into the canonical formatter.");
         }
         finally {
             CultureInfo.CurrentCulture = originalCulture;

@@ -185,7 +185,8 @@ public class LocalizationHealthCheckTests {
 
         var twice = new ServiceCollection();
         twice.AddLocalizationHealthChecks();
-        var second = Assert.ThrowsExactly<InvalidOperationException>(() => twice.AddLocalizationHealthChecks());
+        Action act = () => twice.AddLocalizationHealthChecks();
+        var second = act.Should().ThrowExactly<InvalidOperationException>().Which;
         second.Message.Should().Contain("already registered");
     }
 

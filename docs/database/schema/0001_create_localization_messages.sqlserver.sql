@@ -9,7 +9,7 @@
 -- that still has the pre-canonical ValidationMessages table, use the guarded
 -- rename migration at ../0001_localization_messages.sql instead.
 --
--- Canonical schema (FINAL_ARCHITECTURE.md §14):
+-- Canonical schema (docs/en/04-operations/06-ef-core-store-schema.md):
 --     Table   : LocalizationMessages
 --     Columns : Id, MessageKey, Culture, Template
 --     Keys    : PRIMARY KEY (Id), UNIQUE (MessageKey, Culture)

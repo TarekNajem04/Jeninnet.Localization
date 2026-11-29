@@ -7,8 +7,6 @@
 
 namespace Jeninnet.Localization.Core.Store;
 
-#pragma warning disable CS0618 // This decorator transparently forwards the retained raw-CRUD surface (seeding/tests path); the governed path lives in IResourceAdminStore.
-
 /// <summary>
 /// A caching decorator for <see cref="ILocalizationResourceSet"/> that adds in-memory caching to
 /// read operations and invalidates the cache when write operations occur.
@@ -106,66 +104,6 @@ public class CachedLocalizationResourceSetDecorator(ILocalizationResourceSet inn
         }
 
         return found;
-    }
-
-    /// <inheritdoc/>
-    public async Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-        ArgumentNullException.ThrowIfNull(entry);
-        await InnerResourceSet.AddAsync(entry, cancellationToken).ConfigureAwait(false);
-
-        GetCache()[entry.Name] = entry;
-    }
-
-    /// <inheritdoc/>
-    public async Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) {
-        ArgumentNullException.ThrowIfNull(entries);
-        await InnerResourceSet.AddAsync(entries, cancellationToken).ConfigureAwait(false);
-
-        var cachedDictionary = GetCache();
-
-        foreach(var entry in entries) {
-            cachedDictionary[entry.Name] = entry;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-        ArgumentNullException.ThrowIfNull(entry);
-        await InnerResourceSet.UpdateAsync(entry, cancellationToken).ConfigureAwait(false);
-
-        GetCache()[entry.Name] = entry;
-    }
-
-    /// <inheritdoc/>
-    public async Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) {
-        ArgumentNullException.ThrowIfNull(entries);
-        await InnerResourceSet.UpdateAsync(entries, cancellationToken).ConfigureAwait(false);
-
-        var cachedDictionary = GetCache();
-
-        foreach(var entry in entries) {
-            cachedDictionary[entry.Name] = entry;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-        ArgumentNullException.ThrowIfNull(entry);
-        await InnerResourceSet.DeleteAsync(entry, cancellationToken).ConfigureAwait(false);
-
-        GetCache().TryRemove(entry.Name, out _);
-    }
-
-    /// <inheritdoc/>
-    public async Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) {
-        ArgumentNullException.ThrowIfNull(entries);
-        await InnerResourceSet.DeleteAsync(entries, cancellationToken).ConfigureAwait(false);
-
-        var cachedDictionary = GetCache();
-
-        foreach(var entry in entries) {
-            cachedDictionary.TryRemove(entry.Name, out _);
-        }
     }
 
     /// <summary>

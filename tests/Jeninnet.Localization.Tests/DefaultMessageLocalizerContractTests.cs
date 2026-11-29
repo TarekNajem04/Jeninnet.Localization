@@ -169,7 +169,7 @@ public class DefaultMessageLocalizerContractTests {
         formatter.CallCount.Should().Be(1);
         formatter.FormattedTemplates.Should().ContainSingle().Which.Should().Be("Hello {Name}");
         formatter.FormattedParameters.Should().ContainSingle();
-        Assert.AreSame(parameters, formatter.FormattedParameters[0], "the localizer passes the caller arguments through without copying");
+        ((object)formatter.FormattedParameters[0]).Should().BeSameAs(parameters, "the localizer passes the caller arguments through without copying");
     }
 
     /// <summary>

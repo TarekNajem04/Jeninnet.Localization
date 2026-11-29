@@ -49,31 +49,6 @@ public sealed class CachingDecoratorTests : IDisposable {
     }
 
     /// <summary>
-    /// Verifies that update async invalidates cache.
-    /// </summary>
-    [TestMethod]
-    public async Task UpdateAsync_InvalidatesCacheAsync() {
-        // Arrange
-        var cancellationToken = TestContext?.CancellationToken ?? CancellationToken.None;
-        var mockInnerResourceSet = new MockResourceSet();
-        var decorator = new CachedLocalizationResourceSetDecorator(mockInnerResourceSet, _cache!);
-        var entry = new LocalizedStringEntry(Guid.NewGuid(), "TestSet", "en-US", "Key", "InitialValue");
-        var updatedEntry = new LocalizedStringEntry(entry.Id, "TestSet", "en-US", "Key", "UpdatedValue");
-
-        mockInnerResourceSet.SetupGetString("Key", entry);
-
-        // Act
-        var initialResult = await decorator.GetStringAsync("Key", cancellationToken);
-        await decorator.UpdateAsync(updatedEntry, cancellationToken);
-        var updatedResult = await decorator.GetStringAsync("Key", cancellationToken);
-
-        // Assert
-        initialResult.Value.Should().Be("InitialValue");
-        updatedResult.Value.Should().Be("UpdatedValue");
-        mockInnerResourceSet.UpdateCount.Should().Be(1);
-    }
-
-    /// <summary>
     /// Verifies that get resource set async same resource set different cultures returns culture specific sets.
     /// </summary>
     [TestMethod]
@@ -203,28 +178,6 @@ public sealed class CachingDecoratorTests : IDisposable {
         mutated.Keys.Should().Contain("World");
         mutated.Keys.Should().NotContain("Absent");
         snapshot["Hello"].Value.Should().Be("Hello");
-    }
-
-    /// <summary>
-    /// Verifies that add async replaces previously missing entry.
-    /// </summary>
-    [TestMethod]
-    public async Task AddAsync_ReplacesPreviouslyMissingEntryAsync() {
-        // Arrange
-        var cancellationToken = TestContext?.CancellationToken ?? CancellationToken.None;
-        var mockInnerResourceSet = new MockResourceSet();
-        var decorator = new CachedLocalizationResourceSetDecorator(mockInnerResourceSet, _cache!);
-        var entry = new LocalizedStringEntry(Guid.NewGuid(), "TestSet", "en-US", "Key", "Value");
-
-        // Act
-        var missingEntry = await decorator.GetStringAsync("Key", cancellationToken);
-        await decorator.AddAsync(entry, cancellationToken);
-        var addedResult = await decorator.GetStringAsync("Key", cancellationToken);
-
-        // Assert
-        missingEntry.IsMissing().Should().BeTrue();
-        addedResult.Value.Should().Be("Value");
-        addedResult.IsMissing().Should().BeFalse();
     }
 
     /// <summary>
@@ -424,10 +377,6 @@ public sealed class CachingDecoratorTests : IDisposable {
         /// Gets or sets the get string count.
         /// </summary>
         public int GetStringCount { get; private set; }
-        /// <summary>
-        /// Gets or sets the update count.
-        /// </summary>
-        public int UpdateCount { get; private set; }
 
         /// <summary>
         /// Gets the resource set.
@@ -475,47 +424,6 @@ public sealed class CachingDecoratorTests : IDisposable {
         /// <param name="entry">The entry.</param>
         /// <returns>true when the operation succeeds; otherwise, false.</returns>
         public bool TryGetString(string name, [NotNullWhen(true)] out LocalizedStringEntry? entry) => _entries.TryGetValue(name, out entry);
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) {
-            UpdateCount++;
-            _entries[entry.Name] = entry;
-            return Task.CompletedTask;
-        }
-
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     /// <summary>

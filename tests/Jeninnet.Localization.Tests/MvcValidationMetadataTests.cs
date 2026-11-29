@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -63,7 +65,7 @@ public class MvcValidationMetadataTests {
         var first = provider.GetMetadataForProperty(typeof(DisplayModel), nameof(DisplayModel.Name));
         var second = provider.GetMetadataForProperty(typeof(DisplayModel), nameof(DisplayModel.Name));
 
-        Assert.AreSame(first, second, "the metadata cache must return the same cached metadata instance");
+        second.Should().BeSameAs(first, "the metadata cache must return the same cached metadata instance");
     }
     /// <summary>
     /// Verifies that missing key surfaces canonical missing marker.
@@ -110,7 +112,7 @@ public class MvcValidationMetadataTests {
 
         metadata.DisplayName.Should().Be("framework-resource-value",
             "a DisplayAttribute with ResourceType must be resolved by the built-in resource mechanism, not the store-backed localizer");
-        Assert.AreNotEqual("Skipped-resource", metadata.DisplayName);
+        metadata.DisplayName.Should().NotBe("Skipped-resource");
     });
 
     /// <summary>
@@ -234,9 +236,9 @@ public class MvcValidationMetadataTests {
         var frameworkValidationIndex = indexOf.First(static entry => entry.Type == "Microsoft.AspNetCore.Mvc.ModelBinding.Metadata.DefaultValidationMetadataProvider").Index;
         var localizedValidationIndex = indexOf.First(static entry => entry.Type == typeof(LocalizedValidationMetadataProvider).FullName).Index;
 
-        Assert.IsLessThan(localizedDisplayIndex, frameworkDisplayIndex,
+        frameworkDisplayIndex.Should().BeLessThan(localizedDisplayIndex,
             "the localized display provider must run after the framework's DataAnnotations display mapping so its deferred resolution wins");
-        Assert.IsLessThan(localizedValidationIndex, frameworkValidationIndex,
+        frameworkValidationIndex.Should().BeLessThan(localizedValidationIndex,
             "the localized validation provider must observe the framework-populated ValidatorMetadata");
     }
 
@@ -643,47 +645,5 @@ public class MvcValidationMetadataTests {
             entry = null;
             return false;
         }
-
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

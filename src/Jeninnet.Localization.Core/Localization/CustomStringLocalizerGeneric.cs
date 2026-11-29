@@ -6,8 +6,6 @@
 //
 namespace Jeninnet.Localization.Core.Localization;
 
-#pragma warning disable CS0618 // The IStringLocalizer<T> write surface intentionally flows through the retained raw-CRUD path; the governed path lives in IResourceAdminStore.
-
 /// <summary>
 /// Provides a strongly typed implementation of <see cref="IStringLocalizer{T}"/>
 /// using an underlying <see cref="ILocalizationResourceSet"/> retrieved from an <see cref="ILocalizationStore"/>.
@@ -97,60 +95,4 @@ internal sealed class StoreBackedLocalizationResourceSet(
     public bool TryGetString(string name, [NotNullWhen(true)] out LocalizedStringEntry? entry) =>
         _localizationStore.TryGetString(ResourceSet, Culture, name, out entry);
 
-    /// <summary>
-    /// Performs the add operation.
-    /// </summary>
-    /// <param name="entry">The entry.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) =>
-        ResolveResourceSet().AddAsync(entry, cancellationToken);
-
-    /// <summary>
-    /// Performs the add operation.
-    /// </summary>
-    /// <param name="entries">The entries.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) =>
-        ResolveResourceSet().AddAsync(entries, cancellationToken);
-
-    /// <summary>
-    /// Performs the update operation.
-    /// </summary>
-    /// <param name="entry">The entry.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) =>
-        ResolveResourceSet().UpdateAsync(entry, cancellationToken);
-
-    /// <summary>
-    /// Performs the update operation.
-    /// </summary>
-    /// <param name="entries">The entries.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) =>
-        ResolveResourceSet().UpdateAsync(entries, cancellationToken);
-
-    /// <summary>
-    /// Performs the delete operation.
-    /// </summary>
-    /// <param name="entry">The entry.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) =>
-        ResolveResourceSet().DeleteAsync(entry, cancellationToken);
-
-    /// <summary>
-    /// Performs the delete operation.
-    /// </summary>
-    /// <param name="entries">The entries.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) =>
-        ResolveResourceSet().DeleteAsync(entries, cancellationToken);
-
-    /// <summary>
-    /// Resolves resource set.
-    /// </summary>
-    /// <returns>The resource set result.</returns>
-    private ILocalizationResourceSet ResolveResourceSet() =>
-        _localizationStore.TryGetResourceSet(ResourceSet, Culture, out var foundResourceSet)
-            ? foundResourceSet
-            : new EmptyLocalizationResourceSet(ResourceSet, Culture);
 }

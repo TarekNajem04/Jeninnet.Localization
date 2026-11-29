@@ -31,9 +31,8 @@ namespace Jeninnet.Localization.Abstractions.Store;
 /// <item>Contract shape: one capability interface extending <see cref="ILocalizationStore"/>
 /// with ten governed mutations (catalog CRUD (Create, Read, Update, Delete)/rename/delete plus translator-note set/delete;
 /// note reads are un-gated, note mutations are gated like every other member), drafted in
-/// Abstractions per the cross-assembly contract rule. Raw
-/// <see cref="ILocalizationResourceSet"/> CRUD stays as the low-level lifecycle path;
-/// the governed path adds validation, conflict reporting, audit, and dry-run.
+/// Abstractions per the cross-assembly contract rule. <see cref="ILocalizationResourceSet"/>
+/// is read-only; this contract owns validation, conflict reporting, audit, dry-run, and writes.
 /// </item>
 /// <item>Capability advertisement is two-level: the type-level statement (implementing
 /// this interface) plus the instance-level honest flag

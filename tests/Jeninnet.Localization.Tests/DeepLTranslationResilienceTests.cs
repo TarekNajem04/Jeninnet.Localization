@@ -4,6 +4,7 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+using Jeninnet.Assertions;
 using Jeninnet.Localization.Translation.DeepL;
 using Jeninnet.Localization.Translation.DeepL.Extensions;
 using DeepLCircuitBroken = Jeninnet.Localization.Translation.DeepL.BrokenCircuitException;
@@ -136,8 +137,8 @@ public class DeepLTranslationResilienceTests {
         // Two consecutive transient failures trip the breaker (no retries configured).
         async Task FailAAsync() => await provider.GetMessageTemplateAsync("outage-a", _german, CancellationToken.None);
         async Task FailBAsync() => await provider.GetMessageTemplateAsync("outage-b", _german, CancellationToken.None);
-        await Assert.ThrowsAsync<HttpRequestException>(FailAAsync);
-        await Assert.ThrowsAsync<HttpRequestException>(FailBAsync);
+        await ((Func<Task>)FailAAsync).Should().ThrowAsync<HttpRequestException>();
+        await ((Func<Task>)FailBAsync).Should().ThrowAsync<HttpRequestException>();
         requestCount.Should().Be(2);
 
         // While open, acquisitions fail fast without an HTTP request.
@@ -152,7 +153,7 @@ public class DeepLTranslationResilienceTests {
         // After the open duration, the half-open probe is admitted and fails, re-opening.
         clock.Advance(TimeSpan.FromSeconds(5));
         async Task ProbeAsync() => await provider.GetMessageTemplateAsync("outage-d", _german, CancellationToken.None);
-        await Assert.ThrowsAsync<HttpRequestException>(ProbeAsync);
+        await ((Func<Task>)ProbeAsync).Should().ThrowAsync<HttpRequestException>();
         requestCount.Should().Be(3, "exactly one half-open probe is admitted");
 
         // Still open: fail fast again.
@@ -174,8 +175,8 @@ public class DeepLTranslationResilienceTests {
         var start = clock.GetUtcNow();
         var hits = new List<DateTimeOffset>();
         var handler = new MockHttpMessageHandler(async (request, cancellationToken) => {
-            var body = await request.Content!.ReadFromJsonAsync<DeepLRequestBody>(cancellationToken);
-            Assert.IsNotNull(body);
+            var body = (await request.Content!.ReadFromJsonAsync<DeepLRequestBody>(cancellationToken))!;
+            body.Should().NotBeNull();
             lock(hits) {
                 hits.Add(clock.GetUtcNow());
             }

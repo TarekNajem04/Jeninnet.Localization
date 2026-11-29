@@ -4,6 +4,9 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -120,8 +123,8 @@ public class CultureAwareMessageProviderTests {
         var dispatcher = new CultureAwareMessageProvider(
             new Dictionary<string, IMessageProvider>());
 
-        await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            dispatcher.GetMessageTemplateAsync(null!, CultureInfo.CurrentCulture, CancellationToken.None).AsTask());
+        await new System.Func<System.Threading.Tasks.Task>(() =>
+            dispatcher.GetMessageTemplateAsync(null!, CultureInfo.CurrentCulture, CancellationToken.None).AsTask()).Should().ThrowAsync<ArgumentNullException>();
     }
 
     /// <summary>
@@ -132,8 +135,8 @@ public class CultureAwareMessageProviderTests {
         var dispatcher = new CultureAwareMessageProvider(
             new Dictionary<string, IMessageProvider>());
 
-        await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            dispatcher.GetMessageTemplateAsync("key", null!, CancellationToken.None).AsTask());
+        await new System.Func<System.Threading.Tasks.Task>(() =>
+            dispatcher.GetMessageTemplateAsync("key", null!, CancellationToken.None).AsTask()).Should().ThrowAsync<ArgumentNullException>();
     }
 
     /// <summary>

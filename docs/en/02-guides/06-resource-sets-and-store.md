@@ -42,20 +42,16 @@ is `true`. The canonical message pipeline returns `null` instead.
 than one set, the implementation merges; the EF store lets later entries overwrite earlier ones. It
 is not a set-qualified map.
 
-### The low-level resource-set CRUD
+### The resource-set view
 
-`ILocalizationResourceSet` exposes `GetStringAsync`, `GetAllStringsAsync`, `TryGetString`,
-`AddAsync`, `UpdateAsync`, and `DeleteAsync`, with single-entry and enumerable overloads. These are
-the low-level lifecycle operations. They are useful for seeding, bulk import, and tests.
+`ILocalizationResourceSet` is a read-only view over one resource set and culture. It exposes
+`GetStringAsync`, `GetAllStringsAsync`, and `TryGetString`; writes are not part of this contract.
+Every mutation goes through `IResourceAdminStore`, which validates, reports conflicts, raises the
+audit hook, and records history.
 
-They are **not** the governed administration path. Raw CRUD does not validate through
-`ResourceAdminValidation`, does not report conflicts in `ResourceAdminResult`, does not raise audit
-events, and is not versioned. The EF store documents this boundary explicitly: raw resource-set
-writes are outside the accountability model.
-
-Missing sets can be represented by `EmptyLocalizationResourceSet`, a read-only sentinel whose
-lookups return missing entries and whose mutation methods throw `NotSupportedException`. The
-ASP.NET Core bridge uses it for a temporary miss so that a lookup does not fail.
+Missing sets can be represented by `EmptyLocalizationResourceSet`, a read-only sentinel whose lookups
+return missing entries. The ASP.NET Core bridge uses it for a temporary miss so that a lookup does
+not fail.
 
 ## The ASP.NET Core bridge
 
@@ -176,7 +172,7 @@ and `RequiresUnreferencedCode`; trimmed/AOT (Ahead-of-Time) deployments pass dec
 - Cross-process writers are not coordinated by that gate. The version counter uses a conditional
   update, but key uniqueness and ordering depend on your schema; add constraints or serialize
   writers externally. Persisted `Sequence` and `Version`, not wall-clock time, are authoritative.
-- Raw `ILocalizationResourceSet` CRUD is not gated like the governed path; do not mix them.
+- `ILocalizationResourceSet` is read-only; `IResourceAdminStore` is the only write path.
 - Cache decorators are per process: `CachedLocalizationStoreDecorator` uses `IMemoryCache`,
   `DistributedLocalizationStoreDecorator` uses `IDistributedCache` and
   `DistributedStoreCacheOptions`. Neither has an `Add...` extension; wire them explicitly.
@@ -206,9 +202,8 @@ run is idempotent. Keep preview and applied options identical except for `DryRun
 
 **Pitfall:** expecting the store to feed `IMessageLocalizer`; keep both paths aligned deliberately.
 
-**Pitfall:** using raw `ILocalizationResourceSet` CRUD for administrative edits. It bypasses
-validation, conflict reporting, audit, and versioning. Use `IResourceAdminStore` or the
-synchronizer for governed changes.
+**Pitfall:** attempting writes through `ILocalizationResourceSet`. The contract is read-only; use
+`IResourceAdminStore` or the synchronizer for governed changes.
 
 **Pitfall:** creating missing target cultures as empty strings to "complete" the matrix. Empty
 values are valid stored values and suppress fallback, so the UI may render blank instead of the

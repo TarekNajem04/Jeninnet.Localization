@@ -2,9 +2,67 @@
 
 All notable changes to the Jeninnet.Localization solution are documented in this file.
 
-The format is inspired by Keep a Changelog. `1.0.0-preview.1` is the first public preview release and is not a stable release declaration. Changes that land after it are tracked under `[Unreleased]` until they ship.
+The format is inspired by Keep a Changelog. `1.0.0` is the first stable release; the preview
+history remains below for traceability.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-11-28
+
+### Removed (breaking — stable surface)
+
+- The six raw `ILocalizationResourceSet` write members (`AddAsync`, `UpdateAsync`, and `DeleteAsync`,
+  single and enumerable overloads) are removed. `ILocalizationResourceSet` is read-only; every catalog
+  write goes through `IResourceAdminStore`, with validation, conflict reporting, audit, and history.
+  `1.0.0` therefore ships with zero public `[Obsolete]` members.
+
+### Changed
+
+- Analyzer setup: `Roslynator.Analyzers`, `Roslynator.CodeAnalysis.Analyzers`, and
+  `Roslynator.Formatting.Analyzers` are pinned to `5.0.1` in `Directory.Packages.props` and applied
+  centrally to every C# project through `Directory.Build.props` with `PrivateAssets="all"`. The
+  existing `RCSxxxx` configuration is now live and the build, style, analyzer, and format gates are
+  green.
+- Test assertions: every `Microsoft.VisualStudio.TestTools.UnitTesting.Assert` call has been
+  replaced with the `Jeninnet.Assertions` `1.2.0` fluent `Should()` API. The
+  `Jeninnet.Assertions.Analyzer` migration analyzer is referenced centrally for test projects.
+  Runtime test skips use `AssertInconclusiveException` directly because it is a runner outcome, not
+  an assertion.
+- Public documentation: the EN/AR introductions now describe the library's scope and non-goals
+  without an approach-comparison table, peer names, rankings, or competitive claims.
+- Security posture for `1.0.0`: `SECURITY.md` supports the stable line, supersedes previews, and
+  records response targets; `THIRD-PARTY-NOTICES.md` is reconciled to the 1.0.0 resolved graph
+  (Avalonia 12.2.0, MicroCom 0.11.7, SQLitePCLRaw 3.0.5, WebView2). The release-artifact
+  verification section now covers `.nupkg`/`.snupkg`, SBOM checksums, NuGet.org repository
+  signatures, and the provenance caveat for GitHub release assets.
+- Package metadata: SourceLink imports its transitive `buildTransitive` assets, so single-target
+  analyzer, generator, MAUI, and WinUI nuspecs also embed the repository commit.
+- Installation docs: the console quick start adds `Microsoft.Extensions.DependencyInjection`
+  explicitly; the library packages depend on the DI abstractions only.
+- Pre-publication dependency refresh: `Microsoft.WindowsAppSDK` moved from `1.8.260529003` to
+  `1.8.260921001` within the same 1.8 servicing line, matched by the Windows App Runtime 1.8.12
+  bootstrap on CI. Every other pin is already the latest release in its own major/minor lane;
+  major upgrades (MAUI 11, WebView 11, SqlClient 8, Npgsql 11, Windows App SDK 2.x) remain
+  deferred with recorded exit criteria. Every GitHub Actions reference is also at its latest
+  published version.
+- Publication-tree gate: the publish workflow bootstraps the pinned workload set and generates the
+  SPDX SBOM from the clean packed-package directory instead of the repository root. The support
+  policy now records preview packages as superseded by `1.0.0`. No package payload or public API
+  changed.
+
+### Documentation
+
+- Stable release notes (EN/AR), GitHub release notes, migration guide, known-limitations,
+  compatibility, support, and security pages now describe the `1.0.0` contract, the raw-CRUD
+  removal, the supported TFMs, and the post-release support/patch policy.
+- Security and known-limitations pages add a fail-closed ASP.NET Core authorization recipe for the
+  governed store, backed by the `Jeninnet.Localization.Sample.AdminAuthorization` self-test.
+- Release-candidate documentation audit: relative links, API-reference coverage, Arabic text,
+  README claims, DocFX metadata/build, and the generated-site crawl are clean. The migration and
+  contributor guides pin `1.0.0`, and the SQL schema comments point to the public schema chapter.
+- Package validation evidence records 44 packages and 42 symbol packages, 11/11 consumer tests per
+  TFM from a clean feed, and console, ASP.NET Core, and platform smoke coverage. Post-publication
+  follow-up: set `PackageValidationBaselineVersion` to `1.0.0` for every package.
 
 ## [1.0.0-preview.3] - 2026-11-23
 
@@ -44,7 +102,7 @@ The format is inspired by Keep a Changelog. `1.0.0-preview.1` is the first publi
 
 - Runtime libraries target `net10.0` only at first (extended to `net10.0` + `net11.0` below) and the parity tool stays `net10.0`-only; the `net8.0`/`net9.0` legs are retired with their end of support (November 2026). `Directory.Packages.props` drops the per-TFM conditional pins, the 13 `#if NET9_0_OR_GREATER` shims are replaced with the modern branch (`Lock`, `ToHexStringLower`, `DiagnosticMethodInfo`), and CI tests a single TFM at that point. `1.0.0-preview.1` remains available for .NET 8/9 consumers.
 - Store read-model returns are now read-only interfaces: `GetResourceSetsAsync` returns `Task<IReadOnlyList<ILocalizationResourceSet>>`, `GetAllStrings[ForCulture]Async` and `GetStringsAsOfVersionAsync` return `Task<IReadOnlyDictionary<string, LocalizedStringEntry>>`, `GetSupportedCulturesAsync` returns `Task<IReadOnlyList<string>>`. Implementations returning `List<>`/`Dictionary<,>` keep working through implicit conversion; only callers that mutated the returned collections must copy first. The synchronizer now copies the snapshot into a working dictionary instead of mutating the store result.
-- Raw `ILocalizationResourceSet` CRUD (`Add/Update/DeleteAsync`) is now `[Obsolete]` (warning, not error): ungoverned writes stay available for seeding and tests, but administered catalogs must go through `IResourceAdminStore`. Internal forwarding shims and seeding tests carry justified suppressions; the architecture test allowlists exactly these six members.
+- Raw `ILocalizationResourceSet` CRUD (`Add/Update/DeleteAsync`) is now `[Obsolete]` (warning, not error): ungoverned writes stay available for seeding and tests, but administered catalogs must go through `IResourceAdminStore`. Internal forwarding shims and seeding tests carry justified suppressions; the architecture test allowlists exactly these six members. **Removed in `1.0.0`; the resource-set contract is read-only.**
 - `ProviderFeature` is now `[Flags]` with power-of-two values (`Preload = 4`, `Refresh = 8`, `Caching = 16`); sequential `3/4/5` values no longer exist. The API baseline dump now records enum underlying values so renumbering fails the surface test.
 
 ### Added

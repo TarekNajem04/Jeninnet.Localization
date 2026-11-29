@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Shared.Tests;
 
 /// <summary>
@@ -27,20 +29,20 @@ public sealed class CompositionTests {
         var emptyParameters = new Dictionary<string, object?>();
 
         var regionalNote = await localizer.LocalizeAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("ar")[ReferenceKeys.DEMO_REGIONAL_NOTE], regionalNote);
-        Assert.AreNotEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_REGIONAL_NOTE], regionalNote);
+        regionalNote.Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.DEMO_REGIONAL_NOTE]);
+        regionalNote.Should().NotBe(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_REGIONAL_NOTE]);
 
         var showcase = await localizer.LocalizeAsync(ReferenceKeys.DEMO_SHOWCASE, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE], showcase);
+        showcase.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE]);
 
         var regionalDescription = await localizer.LocalizeAsync(ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION], regionalDescription);
+        regionalDescription.Should().Be(LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION]);
 
         var unregisteredCulture = await localizer.LocalizeAsync(ReferenceKeys.DEMO_SHOWCASE, emptyParameters, new CultureInfo("fr"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE], unregisteredCulture);
+        unregisteredCulture.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE]);
 
         var missing = await localizer.LocalizeAsync(ReferenceKeys.DEMO_MISSING_EVERYWHERE, emptyParameters, new CultureInfo("en"), TestContext.CancellationToken);
-        Assert.IsNull(missing);
+        missing.Should().BeNull();
     }
 
     /// <summary>
@@ -54,13 +56,13 @@ public sealed class CompositionTests {
         var emptyParameters = new Dictionary<string, object?>();
 
         var regionalNote = await localizer.LocalizeAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("ar")[ReferenceKeys.DEMO_REGIONAL_NOTE], regionalNote);
+        regionalNote.Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.DEMO_REGIONAL_NOTE]);
 
         var showcase = await localizer.LocalizeAsync(ReferenceKeys.DEMO_SHOWCASE, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE], showcase);
+        showcase.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE]);
 
         var missing = await localizer.LocalizeAsync(ReferenceKeys.DEMO_MISSING_EVERYWHERE, emptyParameters, new CultureInfo("en"), TestContext.CancellationToken);
-        Assert.IsNull(missing);
+        missing.Should().BeNull();
     }
 
     /// <summary>
@@ -73,23 +75,23 @@ public sealed class CompositionTests {
         var emptyParameters = new Dictionary<string, object?>();
 
         var english = await localizer.LocalizeAsync(ReferenceKeys.APPLICATION_TITLE, emptyParameters, new CultureInfo("en"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.APPLICATION_TITLE], english);
+        english.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.APPLICATION_TITLE]);
 
         var regionalNote = await localizer.LocalizeAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("ar")[ReferenceKeys.DEMO_REGIONAL_NOTE], regionalNote);
-        Assert.AreNotEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_REGIONAL_NOTE], regionalNote);
+        regionalNote.Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.DEMO_REGIONAL_NOTE]);
+        regionalNote.Should().NotBe(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_REGIONAL_NOTE]);
 
         var showcase = await localizer.LocalizeAsync(ReferenceKeys.DEMO_SHOWCASE, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE], showcase);
+        showcase.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE]);
 
         var regionalDescription = await localizer.LocalizeAsync(ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION], regionalDescription);
+        regionalDescription.Should().Be(LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION]);
 
         var unregisteredCulture = await localizer.LocalizeAsync(ReferenceKeys.DEMO_SHOWCASE, emptyParameters, new CultureInfo("fr"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE], unregisteredCulture);
+        unregisteredCulture.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE]);
 
         var missing = await localizer.LocalizeAsync(ReferenceKeys.DEMO_MISSING_EVERYWHERE, emptyParameters, new CultureInfo("en"), TestContext.CancellationToken);
-        Assert.IsNull(missing);
+        missing.Should().BeNull();
     }
 
     /// <summary>
@@ -103,23 +105,23 @@ public sealed class CompositionTests {
         var emptyParameters = new Dictionary<string, object?>();
 
         var english = await localizer.LocalizeAsync(ReferenceKeys.APPLICATION_TITLE, emptyParameters, new CultureInfo("en"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.APPLICATION_TITLE], english);
+        english.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.APPLICATION_TITLE]);
 
         var regionalNote = await localizer.LocalizeAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("ar")[ReferenceKeys.DEMO_REGIONAL_NOTE], regionalNote);
-        Assert.AreNotEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_REGIONAL_NOTE], regionalNote);
+        regionalNote.Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.DEMO_REGIONAL_NOTE]);
+        regionalNote.Should().NotBe(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_REGIONAL_NOTE]);
 
         var showcase = await localizer.LocalizeAsync(ReferenceKeys.DEMO_SHOWCASE, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE], showcase);
+        showcase.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE]);
 
         var regionalDescription = await localizer.LocalizeAsync(ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION], regionalDescription);
+        regionalDescription.Should().Be(LocalizationContent.GetTemplates("ar-SY")[ReferenceKeys.BOOK_ARABIAN_LOVE_POEMS_DESCRIPTION]);
 
         var unregisteredCulture = await localizer.LocalizeAsync(ReferenceKeys.DEMO_SHOWCASE, emptyParameters, new CultureInfo("fr"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE], unregisteredCulture);
+        unregisteredCulture.Should().Be(LocalizationContent.GetTemplates("en")[ReferenceKeys.DEMO_SHOWCASE]);
 
         var missing = await localizer.LocalizeAsync(ReferenceKeys.DEMO_MISSING_EVERYWHERE, emptyParameters, new CultureInfo("en"), TestContext.CancellationToken);
-        Assert.IsNull(missing);
+        missing.Should().BeNull();
     }
 
     /// <summary>
@@ -148,13 +150,13 @@ public sealed class CompositionTests {
                 "ORD-0001",
                 2,
                 39.98m);
-            Assert.AreEqual(expected, orderMessage, "The SQLite provider must feed the stored template unchanged into the canonical formatter.");
+            orderMessage.Should().Be(expected, "The SQLite provider must feed the stored template unchanged into the canonical formatter.");
         }
         finally {
             CultureInfo.CurrentCulture = originalCulture;
         }
 
-        Assert.AreEqual(originalCulture, CultureInfo.CurrentCulture);
+        CultureInfo.CurrentCulture.Should().Be(originalCulture);
     }
 
     /// <summary>
@@ -167,7 +169,7 @@ public sealed class CompositionTests {
         var emptyParameters = new Dictionary<string, object?>();
 
         var regionalNote = await localizer.LocalizeAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, emptyParameters, new CultureInfo("ar-SY"), TestContext.CancellationToken);
-        Assert.AreEqual(LocalizationContent.GetTemplates(ReferenceCultures.DEFAULT_CULTURE)[ReferenceKeys.DEMO_REGIONAL_NOTE], regionalNote);
+        regionalNote.Should().Be(LocalizationContent.GetTemplates(ReferenceCultures.DEFAULT_CULTURE)[ReferenceKeys.DEMO_REGIONAL_NOTE]);
     }
 
     /// <summary>
@@ -184,18 +186,18 @@ public sealed class CompositionTests {
             var localizer = services.GetRequiredService<IStringLocalizer<Book>>();
 
             var title = localizer[ReferenceKeys.BOOK_PROPHET_TITLE];
-            Assert.IsFalse(title.ResourceNotFound);
-            Assert.AreEqual(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE], title.Value);
+            title.ResourceNotFound.Should().BeFalse();
+            title.Value.Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_PROPHET_TITLE]);
 
             var missing = localizer[ReferenceKeys.DEMO_MISSING_EVERYWHERE];
-            Assert.IsTrue(missing.ResourceNotFound);
-            Assert.Contains("MISSING", missing.Value);
+            missing.ResourceNotFound.Should().BeTrue();
+            missing.Value.Should().Contain("MISSING");
         }
         finally {
             CultureInfo.CurrentUICulture = originalCulture;
         }
 
-        Assert.AreEqual(originalCulture, CultureInfo.CurrentUICulture);
+        CultureInfo.CurrentUICulture.Should().Be(originalCulture);
     }
 
     /// <summary>
@@ -217,8 +219,8 @@ public sealed class CompositionTests {
                 new ValidationContext(missingBookRequest, services, null),
                 missingBookResults,
                 validateAllProperties: true);
-            Assert.IsFalse(missingBookValid);
-            Assert.AreEqual(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_REQUIRED_VALIDATION], missingBookResults.Single().ErrorMessage);
+            missingBookValid.Should().BeFalse();
+            missingBookResults.Single().ErrorMessage.Should().Be(LocalizationContent.GetTemplates("ar")[ReferenceKeys.BOOK_REQUIRED_VALIDATION]);
 
             var outOfRangeRequest = new CreateOrderRequest { BookId = "book-001", Quantity = 0 };
             var outOfRangeResults = new List<ValidationResult>();
@@ -227,10 +229,8 @@ public sealed class CompositionTests {
                 new ValidationContext(outOfRangeRequest, services, null),
                 outOfRangeResults,
                 validateAllProperties: true);
-            Assert.IsFalse(outOfRangeValid);
-            Assert.AreEqual(
-                string.Format(CultureInfo.InvariantCulture, LocalizationContent.GetTemplates("ar")[ReferenceKeys.QUANTITY_RANGE_VALIDATION], OrderLimits.MIN_QUANTITY, OrderLimits.MAX_QUANTITY),
-                outOfRangeResults.Single().ErrorMessage);
+            outOfRangeValid.Should().BeFalse();
+            outOfRangeResults.Single().ErrorMessage.Should().Be(string.Format(CultureInfo.InvariantCulture, LocalizationContent.GetTemplates("ar")[ReferenceKeys.QUANTITY_RANGE_VALIDATION], OrderLimits.MIN_QUANTITY, OrderLimits.MAX_QUANTITY));
         }
         finally {
             CultureInfo.CurrentUICulture = originalCulture;
@@ -244,15 +244,18 @@ public sealed class CompositionTests {
     public void RegisterReferenceStore_CanBeDisabled() {
         using var services = BuildComposition(ReferenceProviderNames.JSON, string.Empty, registerStore: false);
 
-        Assert.ThrowsExactly<InvalidOperationException>(services.GetRequiredService<ILocalizationStore>);
+        Func<ILocalizationStore> act = services.GetRequiredService<ILocalizationStore>;
+        act.Should().ThrowExactly<InvalidOperationException>();
     }
 
     /// <summary>
     /// Verifies that add reference localization provider rejects unknown provider.
     /// </summary>
     [TestMethod]
-    public void AddReferenceLocalizationProvider_RejectsUnknownProvider() => _ = Assert.ThrowsExactly<ArgumentException>(() =>
-            new ServiceCollection().AddReferenceLocalizationProvider(options => options.Provider = "Bogus"));
+    public void AddReferenceLocalizationProvider_RejectsUnknownProvider() {
+        Action act = () => new ServiceCollection().AddReferenceLocalizationProvider(options => options.Provider = "Bogus");
+        act.Should().ThrowExactly<ArgumentException>();
+    }
 
     /// <summary>
     /// Verifies that every translation provider requires an api key.
@@ -265,10 +268,10 @@ public sealed class CompositionTests {
         };
 
         foreach(var (provider, key) in expectedKeys) {
-            var exception = Assert.ThrowsExactly<InvalidOperationException>(() =>
-                new ServiceCollection().AddReferenceLocalizationProvider(options => options.Provider = provider));
+            Action act = () => new ServiceCollection().AddReferenceLocalizationProvider(options => options.Provider = provider);
+            var exception = act.Should().ThrowExactly<InvalidOperationException>().Which;
 
-            Assert.IsTrue(exception.Message.Contains(key, StringComparison.Ordinal), provider);
+            exception.Message.Contains(key, StringComparison.Ordinal).Should().BeTrue(provider);
         }
     }
 
@@ -281,12 +284,12 @@ public sealed class CompositionTests {
         using var google = BuildComposition(ReferenceProviderNames.GOOGLE_TRANSLATION, string.Empty, translationApiKey: "placeholder-key");
 
         var azureProviders = azure.GetServices<IInnerMessageProvider>().ToArray();
-        Assert.HasCount(1, azureProviders);
-        Assert.IsInstanceOfType<AzureTranslationProvider>(azureProviders[0]);
+        azureProviders.Should().HaveCount(1);
+        azureProviders[0].Should().BeAssignableTo<AzureTranslationProvider>();
 
         var googleProviders = google.GetServices<IInnerMessageProvider>().ToArray();
-        Assert.HasCount(1, googleProviders);
-        Assert.IsInstanceOfType<GoogleTranslationProvider>(googleProviders[0]);
+        googleProviders.Should().HaveCount(1);
+        googleProviders[0].Should().BeAssignableTo<GoogleTranslationProvider>();
     }
 
     /// <summary>
@@ -313,14 +316,14 @@ public sealed class CompositionTests {
         var azureProvider = azure.GetRequiredService<IInnerMessageProvider>();
         var googleProvider = google.GetRequiredService<IInnerMessageProvider>();
 
-        Assert.IsInstanceOfType<AzureTranslationProvider>(azureProvider);
-        Assert.IsInstanceOfType<GoogleTranslationProvider>(googleProvider);
+        azureProvider.Should().BeAssignableTo<AzureTranslationProvider>();
+        googleProvider.Should().BeAssignableTo<GoogleTranslationProvider>();
 
         // Azure participates in the capability model; Google honestly reports none.
         var azureCapabilities = azureProvider as IProviderCapabilities;
-        Assert.IsNotNull(azureCapabilities);
-        Assert.IsTrue(azureCapabilities.Supports(ProviderFeatures.Caching));
-        Assert.IsFalse(((IProviderCapabilities)googleProvider).Supports(ProviderFeatures.Caching));
+        azureCapabilities.Should().NotBeNull();
+        azureCapabilities!.Supports(ProviderFeatures.Caching).Should().BeTrue();
+        ((IProviderCapabilities)googleProvider).Supports(ProviderFeatures.Caching).Should().BeFalse();
     }
 
     /// <summary>
@@ -335,16 +338,16 @@ public sealed class CompositionTests {
         var googleProvider = google.GetRequiredService<IInnerMessageProvider>();
 
         // Invariant-culture lookups resolve to null without any HTTP work (production contract).
-        Assert.IsNull(await azureProvider.GetMessageTemplateAsync(ReferenceKeys.CATALOG_HEADING, CultureInfo.InvariantCulture, CancellationToken.None), "Azure invariant culture must resolve to null without a call.");
-        Assert.IsNull(await googleProvider.GetMessageTemplateAsync(ReferenceKeys.CATALOG_HEADING, CultureInfo.InvariantCulture, CancellationToken.None), "Google invariant culture must resolve to null without a call.");
+        (await azureProvider.GetMessageTemplateAsync(ReferenceKeys.CATALOG_HEADING, CultureInfo.InvariantCulture, CancellationToken.None)).Should().BeNull("Azure invariant culture must resolve to null without a call.");
+        (await googleProvider.GetMessageTemplateAsync(ReferenceKeys.CATALOG_HEADING, CultureInfo.InvariantCulture, CancellationToken.None)).Should().BeNull("Google invariant culture must resolve to null without a call.");
 
         // A pre-cancelled request faults with OperationCanceledException before any HTTP work.
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
-        _ = await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-            azureProvider.GetMessageTemplateAsync(ReferenceKeys.CATALOG_HEADING, new CultureInfo("ar"), cancelled.Token).AsTask());
-        _ = await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-            googleProvider.GetMessageTemplateAsync(ReferenceKeys.CATALOG_HEADING, new CultureInfo("ar"), cancelled.Token).AsTask());
+        await ((Func<Task>)(() =>
+            azureProvider.GetMessageTemplateAsync(ReferenceKeys.CATALOG_HEADING, new CultureInfo("ar"), cancelled.Token).AsTask())).Should().ThrowExactlyAsync<OperationCanceledException>();
+        await ((Func<Task>)(() =>
+            googleProvider.GetMessageTemplateAsync(ReferenceKeys.CATALOG_HEADING, new CultureInfo("ar"), cancelled.Token).AsTask())).Should().ThrowExactlyAsync<OperationCanceledException>();
     }
 
     /// <summary>
@@ -354,8 +357,8 @@ public sealed class CompositionTests {
     public void ReferenceLocalizationOptions_KeepsJsonAsTheUnchangedDefaultSelection() {
         var options = new ReferenceLocalizationOptions();
 
-        Assert.AreEqual(ReferenceProviderNames.JSON, options.Provider);
-        Assert.DoesNotContain(options.Provider, ReferenceProviderNames.CredentialGatedProviders, StringComparer.Ordinal);
+        options.Provider.Should().Be(ReferenceProviderNames.JSON);
+        ReferenceProviderNames.CredentialGatedProviders.Should().NotContain(options.Provider);
     }
 
     /// <summary>
@@ -370,10 +373,10 @@ public sealed class CompositionTests {
         };
 
         foreach(var (provider, key) in expectedKeys) {
-            var exception = Assert.ThrowsExactly<InvalidOperationException>(() =>
-                new ServiceCollection().AddReferenceLocalizationProvider(options => options.Provider = provider));
+            Action act = () => new ServiceCollection().AddReferenceLocalizationProvider(options => options.Provider = provider);
+            var exception = act.Should().ThrowExactly<InvalidOperationException>().Which;
 
-            Assert.Contains(key, exception.Message, provider);
+            exception.Message.Should().Contain(key, provider);
         }
     }
 
@@ -387,15 +390,14 @@ public sealed class CompositionTests {
         var credentialGated = ReferenceProviderNames.CredentialGatedProviders;
         var deferred = ReferenceProviderNames.DeferredProviders;
 
-        Assert.AreSequenceEqual(
-            _knownProviderNames, [.. supported, .. gated, .. credentialGated, .. deferred], Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+        supported.Concat(gated).Concat(credentialGated).Concat(deferred).Should().BeEquivalentTo(_knownProviderNames);
 
-        Assert.IsEmpty(supported.Intersect(gated, StringComparer.Ordinal), "Build-safe and infrastructure-gated names must not overlap.");
-        Assert.IsEmpty(supported.Intersect(credentialGated, StringComparer.Ordinal), "Build-safe and credential-gated names must not overlap.");
-        Assert.IsEmpty(supported.Intersect(deferred, StringComparer.Ordinal), "Build-safe and deferred names must not overlap.");
-        Assert.IsEmpty(gated.Intersect(credentialGated, StringComparer.Ordinal), "Infrastructure-gated and credential-gated names must not overlap.");
-        Assert.IsEmpty(gated.Intersect(deferred, StringComparer.Ordinal), "Infrastructure-gated and deferred names must not overlap.");
-        Assert.IsEmpty(credentialGated.Intersect(deferred, StringComparer.Ordinal), "Credential-gated and deferred names must not overlap.");
+        supported.Intersect(gated, StringComparer.Ordinal).Should().BeEmpty("Build-safe and infrastructure-gated names must not overlap.");
+        supported.Intersect(credentialGated, StringComparer.Ordinal).Should().BeEmpty("Build-safe and credential-gated names must not overlap.");
+        supported.Intersect(deferred, StringComparer.Ordinal).Should().BeEmpty("Build-safe and deferred names must not overlap.");
+        gated.Intersect(credentialGated, StringComparer.Ordinal).Should().BeEmpty("Infrastructure-gated and credential-gated names must not overlap.");
+        gated.Intersect(deferred, StringComparer.Ordinal).Should().BeEmpty("Infrastructure-gated and deferred names must not overlap.");
+        credentialGated.Intersect(deferred, StringComparer.Ordinal).Should().BeEmpty("Credential-gated and deferred names must not overlap.");
     }
 
     /// <summary>
@@ -410,10 +412,11 @@ public sealed class CompositionTests {
             options.ContentRootPath = temp.Path;
         });
 
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => services.AddReferenceLocalizationProvider(options => {
+        Action act = () => services.AddReferenceLocalizationProvider(options => {
             options.Provider = ReferenceProviderNames.JSON;
             options.ContentRootPath = temp.Path;
-        }));
+        });
+        act.Should().ThrowExactly<InvalidOperationException>();
     }
 
     /// <summary>
@@ -425,10 +428,11 @@ public sealed class CompositionTests {
         var services = new ServiceCollection();
         services.AddMemoryLocalization(LocalizationContent.GetTemplates(ReferenceCultures.DEFAULT_CULTURE));
 
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => services.AddReferenceLocalizationProvider(options => {
+        Action act = () => services.AddReferenceLocalizationProvider(options => {
             options.Provider = ReferenceProviderNames.JSON;
             options.ContentRootPath = temp.Path;
-        }));
+        });
+        act.Should().ThrowExactly<InvalidOperationException>();
     }
 
     /// <summary>

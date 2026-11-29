@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Shared.Tests;
 
 /// <summary>
@@ -48,8 +50,8 @@ public sealed class ResXContentParityTests {
             .OrderBy(static name => name, StringComparer.Ordinal)
             .ToArray();
 
-        Assert.AreSequenceEqual(
-            expectedNames, actualNames, "The committed RESX file set must mirror the supported reference cultures exactly.");
+        actualNames.Should().Equal(
+            expectedNames, "The committed RESX file set must mirror the supported reference cultures exactly.");
     }
 
     /// <summary>
@@ -65,7 +67,7 @@ public sealed class ResXContentParityTests {
                 var expected = LocalizationContent.TryGetString(cultureCode, key, out var value) ? value : null;
                 var actual = await provider.GetMessageTemplateAsync(key, culture, TestContext.CancellationToken);
 
-                Assert.AreEqual(expected, actual, $"Culture '{cultureCode}', key '{key}'.");
+                actual.Should().Be(expected, $"Culture '{cultureCode}', key '{key}'.");
             }
         }
     }
@@ -80,22 +82,12 @@ public sealed class ResXContentParityTests {
         var arabic = new CultureInfo("ar");
         var regional = new CultureInfo("ar-SY");
 
-        Assert.IsNotNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, arabic, TestContext.CancellationToken),
-            $"'{ReferenceKeys.DEMO_REGIONAL_NOTE}' must exist in 'ar'.");
-        Assert.IsNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, regional, TestContext.CancellationToken),
-            $"The 'ar-SY' resource set intentionally omits '{ReferenceKeys.DEMO_REGIONAL_NOTE}'; parent fallback belongs to the pipeline.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, arabic, TestContext.CancellationToken)).Should().NotBeNull($"'{ReferenceKeys.DEMO_REGIONAL_NOTE}' must exist in 'ar'.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_REGIONAL_NOTE, regional, TestContext.CancellationToken)).Should().BeNull($"The 'ar-SY' resource set intentionally omits '{ReferenceKeys.DEMO_REGIONAL_NOTE}'; parent fallback belongs to the pipeline.");
 
-        Assert.IsNotNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, defaultCulture, TestContext.CancellationToken),
-            $"'{ReferenceKeys.DEMO_SHOWCASE}' must exist in the default culture.");
-        Assert.IsNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, arabic, TestContext.CancellationToken),
-            $"'{ReferenceKeys.DEMO_SHOWCASE}' exists only in the default culture.");
-        Assert.IsNull(
-            await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, regional, TestContext.CancellationToken),
-            $"'{ReferenceKeys.DEMO_SHOWCASE}' exists only in the default culture.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, defaultCulture, TestContext.CancellationToken)).Should().NotBeNull($"'{ReferenceKeys.DEMO_SHOWCASE}' must exist in the default culture.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, arabic, TestContext.CancellationToken)).Should().BeNull($"'{ReferenceKeys.DEMO_SHOWCASE}' exists only in the default culture.");
+        (await provider.GetMessageTemplateAsync(ReferenceKeys.DEMO_SHOWCASE, regional, TestContext.CancellationToken)).Should().BeNull($"'{ReferenceKeys.DEMO_SHOWCASE}' exists only in the default culture.");
     }
 
     /// <summary>
@@ -107,7 +99,7 @@ public sealed class ResXContentParityTests {
 
         var result = await provider.GetMessageTemplateAsync(ReferenceKeys.BOOK_PROPHET_TITLE, new CultureInfo("ar-IQ"), TestContext.CancellationToken);
 
-        Assert.IsNull(result, "The RESX provider resolves only the requested resource set; parent fallback belongs to the canonical pipeline.");
+        result.Should().BeNull("The RESX provider resolves only the requested resource set; parent fallback belongs to the canonical pipeline.");
     }
 
     /// <summary>
@@ -117,14 +109,12 @@ public sealed class ResXContentParityTests {
     public void ResXResourceIdentity_IsEmbeddedUnderTheExpectedManifestNames() {
         var assembly = typeof(ReferenceLocalization).Assembly;
 
-        Assert.Contains(
-            ReferenceLocalization.RES_X_RESOURCE_BASE_NAME + ".resources", assembly.GetManifestResourceNames(), "The neutral RESX resource set must be embedded in the Shared assembly under the documented base name.");
+        assembly.GetManifestResourceNames().Should().Contain(ReferenceLocalization.RES_X_RESOURCE_BASE_NAME + ".resources", "The neutral RESX resource set must be embedded in the Shared assembly under the documented base name.");
 
         foreach(var cultureCode in ReferenceCultures.SupportedCultures) {
             var satellite = assembly.GetSatelliteAssembly(new CultureInfo(cultureCode));
 
-            Assert.Contains(
-                $"{ReferenceLocalization.RES_X_RESOURCE_BASE_NAME}.{cultureCode}.resources", satellite.GetManifestResourceNames(), $"The '{cultureCode}' RESX resource set must be embedded in its culture satellite assembly.");
+            satellite.GetManifestResourceNames().Should().Contain($"{ReferenceLocalization.RES_X_RESOURCE_BASE_NAME}.{cultureCode}.resources", $"The '{cultureCode}' RESX resource set must be embedded in its culture satellite assembly.");
         }
     }
 
@@ -171,10 +161,10 @@ public sealed class ResXContentParityTests {
     /// <param name="expected">The expected value.</param>
     /// <param name="actual">The actual value.</param>
     private static void AssertContentEqual(string cultureCode, IReadOnlyDictionary<string, string> expected, Dictionary<string, string> actual) {
-        Assert.HasCount(expected.Count, actual, $"Culture '{cultureCode}' RESX content count differs from the embedded canonical content.");
+        actual.Should().HaveCount(expected.Count, $"Culture '{cultureCode}' RESX content count differs from the embedded canonical content.");
         foreach(var (key, value) in expected) {
-            Assert.IsTrue(actual.TryGetValue(key, out var committed), $"Culture '{cultureCode}' RESX content is missing key '{key}'.");
-            Assert.AreEqual(value, committed, $"Culture '{cultureCode}' RESX value for '{key}' drifted from the embedded canonical content.");
+            actual.TryGetValue(key, out var committed).Should().BeTrue($"Culture '{cultureCode}' RESX content is missing key '{key}'.");
+            committed.Should().Be(value, $"Culture '{cultureCode}' RESX value for '{key}' drifted from the embedded canonical content.");
         }
     }
 
@@ -192,7 +182,7 @@ public sealed class ResXContentParityTests {
     /// <returns>The res XPath text.</returns>
     private static string GetResXPath(string fileName) {
         var path = Path.Combine(GetResXDirectory(), fileName);
-        Assert.IsTrue(File.Exists(path), $"Expected committed RESX file '{path}'.");
+        File.Exists(path).Should().BeTrue($"Expected committed RESX file '{path}'.");
         return path;
     }
 

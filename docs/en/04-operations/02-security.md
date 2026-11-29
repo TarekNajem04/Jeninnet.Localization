@@ -141,6 +141,89 @@ Practical rules:
 - Log authorization decisions and admin mutations, but never log template values from the audit
   event unless the log store is approved for catalog content.
 
+### Fail-closed recipe
+
+The safest shape is a deny-by-default policy: require an authenticated principal with the
+administrator role for every endpoint, then opt public endpoints out explicitly with
+`AllowAnonymous()`. A new endpoint then cannot become public because someone forgot an attribute.
+
+```csharp
+using System.Security.Claims;
+using Jeninnet.Localization.Abstractions.Store;
+using Microsoft.AspNetCore.Authorization;
+
+const string AdminPolicy = "CatalogAdmin";
+const string AdminRole = "catalog-admin";
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(AdminPolicy, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AdminRole))
+    // Endpoints without explicit authorization metadata still require the admin role.
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .RequireRole(AdminRole)
+        .Build());
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+var admin = app.MapGroup("/admin/catalogs").RequireAuthorization(AdminPolicy);
+
+admin.MapPut("/{resourceSet}/{culture}/{key}", async (
+    string resourceSet,
+    string culture,
+    string key,
+    EntryRequest request,
+    ClaimsPrincipal user,
+    ILocalizationStore store,
+    CancellationToken cancellationToken) => {
+    // The audit actor is the authenticated principal, never a client-supplied value.
+    var actor = user.Identity?.Name;
+    if (string.IsNullOrWhiteSpace(actor)) {
+        return Results.Forbid();
+    }
+
+    var result = await store.RequireAdmin().CreateEntryAsync(
+        resourceSet,
+        culture,
+        key,
+        request.Value,
+        new ResourceAdminOptions { Actor = actor },
+        cancellationToken);
+
+    return result.Conflict is null
+        ? Results.NoContent()
+        : Results.Conflict(result.Conflict);
+});
+```
+
+`EntryRequest` is the request DTO for the value; the sample defines it as a one-property record.
+
+Two details make the recipe fail closed:
+
+- The fallback policy covers endpoints that carry no explicit authorization metadata. A handler
+  mapped without `RequireAuthorization` still returns 401 for an anonymous caller and 403 for an
+  authenticated caller without the role; only `AllowAnonymous()` opts out.
+- `Actor` is read from `ClaimsPrincipal`, not from the request body or a header. The audit label
+  therefore reflects the authenticated caller, and a missing principal is rejected before the
+  store is called.
+
+`RequireAdmin()` remains necessary. Authorization decides whether the caller may reach the
+endpoint; `RequireAdmin()` decides whether the store instance supports writes. A read-only store
+throws `StoreReadOnlyException` even when the caller is an administrator.
+
+The recipe covers the application boundary. It does not coordinate writers in other processes;
+the store serializes mutations per instance only. See [Performance](03-performance.md) for the
+cross-process writer guidance.
+
+The [admin authorization sample](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/samples/Jeninnet.Localization.Sample.AdminAuthorization/README.md)
+is a runnable ASP.NET Core host with a sample-only header authentication scheme. Its `--self-test`
+mode starts the host on a loopback port and proves that an anonymous caller receives 401, an
+authenticated non-administrator receives 403, an endpoint without explicit authorization metadata
+still receives 401, denied calls leave the catalog unchanged, and the successful call records the
+authenticated principal as the audit actor.
+
 SQL injection is addressed at the provider boundary. Database message queries parameterize
 `MessageKey` and `Culture`; identifiers are escaped per vendor and the table name is validated by
 `DatabaseLocalizationOptions.TableName`
@@ -213,25 +296,38 @@ policy.
 
 ## Release artifact verification
 
-Every tagged release publishes the packages, an SPDX 2.2 SBOM, and a GitHub build-provenance
-attestation generated in the same workflow run that packs and publishes the packages.
+Every tagged release publishes the `.nupkg` and `.snupkg` files, an SPDX 2.2 SBOM, and a GitHub
+build-provenance attestation generated in the same workflow run that packs and publishes them.
 
+- **Packages and symbols.** Each `.nupkg` is packed with `EnablePackageValidation=true`; its
+  `.snupkg` carries SourceLink-enabled PDBs and is pushed with the package. NuGet.org repository-signs
+  the `.nupkg` on push.
 - **SBOM.** `Jeninnet.Localization-<version>.spdx.json` is attached to the GitHub release (and the
   workflow artifacts). It is generated with `Microsoft.Sbom.DotNetTool` over the packed `.nupkg` and
-  `.snupkg` files, so the file list and checksums describe the exact artifacts that were published.
-- **Build provenance.** The packages are attested with `actions/attest-build-provenance`; verify a
-  downloaded package with:
+  `.snupkg` files, so the file list and SHA-256 checksums describe the exact artifacts that were
+  published.
+- **Build provenance.** The release `.nupkg` and `.snupkg` assets are attested with
+  `actions/attest-build-provenance`; verify the copy downloaded from the GitHub release (the NuGet.org
+  copy carries an additional repository signature and a different digest) with:
 
   ```bash
   gh attestation verify Jeninnet.Localization.Core.<version>.nupkg \
     --repo TarekNajem04/Jeninnet.Localization
   ```
 
-- **Signing decision.** Preview packages are **not** author-signed with a certificate. The
-  verification chain is NuGet.org repository signing, SourceLink, the published SHA-256 hashes, the
-  SBOM, and the provenance attestation. Certificate signing is deferred until a code-signing
-  certificate and rotation policy are provisioned; when that lands, the publish workflow will run
-  `dotnet nuget sign` and `dotnet nuget verify --all` before pushing.
+- **Hashes and signature.** The SBOM records SHA-256 checksums for the files it inventories, and the
+  provenance attestation binds the package digests. Verify a downloaded package's repository
+  signature and content hash with:
+
+  ```bash
+  dotnet nuget verify --all Jeninnet.Localization.Core.<version>.nupkg
+  ```
+
+- **Signing decision.** Packages are **not** author-signed with a certificate. The verification
+  chain is NuGet.org repository signing, SourceLink, the SBOM checksums, and the provenance
+  attestation. Certificate signing is deferred until a code-signing certificate and rotation policy
+  are provisioned; when that lands, the publish workflow will run `dotnet nuget sign` and
+  `dotnet nuget verify --all` before pushing.
 
 ## Recommendation checklist
 

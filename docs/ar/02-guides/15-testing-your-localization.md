@@ -6,8 +6,9 @@
 <code dir="ltr">CurrentUICulture</code> إلى الاختبار التالي. المجموعة المفيدة تفحص خوارزمية البحث،
 وعقد الكتالوج، وحدود الثقافة كلاً على حدة.
 
-مجموعة المستودع مشروع MSTest واحد يستخدم <code dir="ltr">Jeninnet.Assertions</code> لتأكيدات
-<code dir="ltr">Should()</code>. والأنماط التالية تعمل مع أي إطار اختبار يدعم عدم التزامن.
+مجموعة المستودع مشروع MSTest واحد يستخدم <code dir="ltr">Jeninnet.Assertions</code> لكل تأكيد عبر
+<code dir="ltr">Should()</code>؛ ولم يبق أي استدعاء <code dir="ltr">Assert</code> من MSTest.
+والأنماط التالية تعمل مع أي إطار اختبار يدعم عدم التزامن.
 
 ## اختبر الخوارزمية، لا النتيجة فقط
 

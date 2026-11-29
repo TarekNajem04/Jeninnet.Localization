@@ -62,23 +62,12 @@ public interface ILocalizationStore {
 
 يكشف <code dir="ltr">ILocalizationResourceSet</code> الخصائص
 <code dir="ltr">ResourceSet</code> و<code dir="ltr">Culture</code> و
-<code dir="ltr">GetCultureInfo</code>، وعمليات البحث، والدوال
-<code dir="ltr">AddAsync</code>/<code dir="ltr">UpdateAsync</code>/
-<code dir="ltr">DeleteAsync</code> في تحميلات إدخال واحد وقابلة للتعداد.
-
-هذا سطح دورة الحياة منخفض المستوى للبذر والاستيراد الجماعي والاختبارات. وهو **ليس** المسار المحكوم:
-فـ CRUD (Create, Read, Update, Delete) الخام لا يتحقق عبر <code dir="ltr">ResourceAdminValidation</code>، ولا يبلّغ عن التعارضات،
-ولا يرفع أحداث تدقيق، وليس مؤصَّلاً.
-
-وتحمل دوال الكتابة الست (<code dir="ltr">Add</code>/<code dir="ltr">Update</code>/
-<code dir="ltr">Delete</code>، بالتحميلات المتزامنة وغير المتزامنة) وسم
-<code dir="ltr">[Obsolete]</code> كتحذير لا خطأ: فالكتابات غير المحكومة تبقى متاحة للبذر والاختبارات،
-لكن الكتالوجات المُدارة يجب أن تمر عبر <code dir="ltr">IResourceAdminStore</code>. ويسمح اختبار
-المعمارية بهؤلاء الستة حصراً؛ وأي <code dir="ltr">[Obsolete]</code> آخر يُفشل البناء.
+<code dir="ltr">GetCultureInfo</code>، وعمليات البحث. وهو عرض للقراءة فقط: الكتابة ليست جزءاً من
+العقد. وتمر كل تعديلات الكتالوج عبر <code dir="ltr">IResourceAdminStore</code>، الذي يتحقق
+ويبلّغ عن التعارضات ويرفع حدث التدقيق ويسجّل التاريخ.
 
 <code dir="ltr">EmptyLocalizationResourceSet</code> قيمة حارسة للقراءة فقط لغياب مؤقت؛ تعيد
-عمليات البحث إدخالات مفقودة، وترمي عمليات التعديل
-<code dir="ltr">NotSupportedException</code>.
+عمليات البحث إدخالات مفقودة.
 
 ## LocalizedStringEntry
 
@@ -185,7 +174,7 @@ public interface IResourceHistoryStore : ILocalizationStore {
 
 </div>
 
-- يغطي التاريخ المسار المحكوم فقط. وCRUD الخام لمجموعات الموارد غير مؤصَّل وغير مدقَّق.
+- يغطي التاريخ المسار المحكوم. وعرض مجموعة الموارد للقراءة فقط؛ وكل كتابة مؤصَّلة ومدقَّقة.
 - الإصدارات رتيبة ويتشاركها كل سجل في دفعة واحدة. و<code dir="ltr">Sequence</code> مستقل
   ويتزايد بصرامة.
 - تستخدم <code dir="ltr">GetHistoryAsync</code> حداً أدنى حصرياً: السجلات ذات
@@ -272,8 +261,8 @@ public interface IResourceHistoryStore : ILocalizationStore {
 
 ## مآزق
 
-**مأزق:** CRUD الخام لمجموعات الموارد يتجاوز التحقق والتدقيق والتأصيل؛ والاحتفاظ بمجموعة موارد
-كذاكرة مؤقتة يخفي إعادات التحميل.
+**مأزق:** الاحتفاظ بمجموعة موارد كذاكرة مؤقتة يخفي إعادات التحميل؛ والكتابة خارج
+<code dir="ltr">IResourceAdminStore</code> تتجاوز التحقق والتدقيق والتأصيل.
 
 ## التزامن والتأصيل
 
@@ -283,7 +272,7 @@ public interface IResourceHistoryStore : ILocalizationStore {
 - لا تنسّق تلك البوابة كتاباً خارج العملية؛ أضف قيود مخطط أو سلسل الكتابات بينهم.
 - القيم المحفوظة <code dir="ltr">Sequence</code> و<code dir="ltr">Version</code>، لا الوقت
   الفعلي، هي المرجع.
-- CRUD الخام لمجموعات الموارد غير محكوم كالمسار المحكوم؛ لا تخلطهما.
+- عقد مجموعة الموارد للقراءة فقط؛ و<code dir="ltr">IResourceAdminStore</code> هو مسار الكتابة الوحيد.
 
 ## إلى أين بعد ذلك
 

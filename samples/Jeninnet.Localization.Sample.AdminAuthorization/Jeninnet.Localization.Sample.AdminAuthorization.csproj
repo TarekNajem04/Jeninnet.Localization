@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <IsPackable>false</IsPackable>
+        <UserSecretsId>jeninnet-localization-sample-admin-authorization</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Jeninnet.Localization.Abstractions\Jeninnet.Localization.Abstractions.csproj" />
+        <ProjectReference Include="..\..\src\providers\Jeninnet.Localization.Providers.Database.EntityFrameworkCore\Jeninnet.Localization.Providers.Database.EntityFrameworkCore.csproj" />
+    </ItemGroup>
+
+</Project>

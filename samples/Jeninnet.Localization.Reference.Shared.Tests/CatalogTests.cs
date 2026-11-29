@@ -4,6 +4,9 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Localization
 // Licensed under the MIT License.
 //
+
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Shared.Tests;
 
 /// <summary>
@@ -21,8 +24,8 @@ public sealed class CatalogTests {
     public void All_ReturnsTheFourDeterministicBooksInIdOrder() {
         var books = BookCatalog.All;
 
-        Assert.HasCount(4, books);
-        Assert.AreSequenceEqual(_expectedBookIds, [.. books.Select(static book => book.Id)]);
+        books.Should().HaveCount(4);
+        books.Select(static book => book.Id).Should().Equal(_expectedBookIds);
     }
 
     /// <summary>
@@ -32,10 +35,10 @@ public sealed class CatalogTests {
     public void All_ExposesExpectedPrices() {
         var prices = BookCatalog.All.ToDictionary(static book => book.Id, static book => book.Price);
 
-        Assert.AreEqual(19.99m, prices["book-001"]);
-        Assert.AreEqual(24.50m, prices["book-002"]);
-        Assert.AreEqual(14.75m, prices["book-003"]);
-        Assert.AreEqual(16.25m, prices["book-004"]);
+        prices["book-001"].Should().Be(19.99m);
+        prices["book-002"].Should().Be(24.50m);
+        prices["book-003"].Should().Be(14.75m);
+        prices["book-004"].Should().Be(16.25m);
     }
 
     /// <summary>
@@ -50,10 +53,10 @@ public sealed class CatalogTests {
     public void TryGetBook_ReturnsMatchingBookWithLocalizedKeys(string id, string expectedTitleKey, string expectedAuthor) {
         var found = BookCatalog.TryGetBook(id, out var book);
 
-        Assert.IsTrue(found);
-        Assert.IsNotNull(book);
-        Assert.AreEqual(expectedTitleKey, book.TitleKey);
-        Assert.AreEqual(expectedAuthor, book.Author);
+        found.Should().BeTrue();
+        book.Should().NotBeNull();
+        book!.TitleKey.Should().Be(expectedTitleKey);
+        book.Author.Should().Be(expectedAuthor);
     }
 
     /// <summary>
@@ -63,7 +66,7 @@ public sealed class CatalogTests {
     public void TryGetBook_ReturnsFalseForUnknownId() {
         var found = BookCatalog.TryGetBook("book-999", out var book);
 
-        Assert.IsFalse(found);
-        Assert.IsNull(book);
+        found.Should().BeFalse();
+        book.Should().BeNull();
     }
 }

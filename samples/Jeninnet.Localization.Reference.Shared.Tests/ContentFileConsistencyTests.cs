@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Reference.Shared.Tests;
 
 /// <summary>
@@ -23,7 +25,7 @@ public sealed class ContentFileConsistencyTests {
             .OrderBy(static name => name, StringComparer.Ordinal)
             .ToArray();
 
-        Assert.AreSequenceEqual(expectedNames, [.. jsonFiles.Select(static file => file.Name)]);
+        jsonFiles.Select(static file => file.Name).Should().Equal(expectedNames);
 
         foreach(var file in jsonFiles) {
             var culture = Path.GetFileNameWithoutExtension(file.Name);
@@ -44,7 +46,7 @@ public sealed class ContentFileConsistencyTests {
             .OrderBy(static name => name, StringComparer.Ordinal)
             .ToArray();
 
-        Assert.AreSequenceEqual(expectedNames, [.. xmlFiles.Select(static file => file.Name)]);
+        xmlFiles.Select(static file => file.Name).Should().Equal(expectedNames);
 
         foreach(var file in xmlFiles) {
             var culture = Path.GetFileNameWithoutExtension(file.Name);
@@ -75,10 +77,10 @@ public sealed class ContentFileConsistencyTests {
     /// <param name="expected">The expected value.</param>
     /// <param name="actual">The actual value.</param>
     private static void AssertContentEqual(string culture, IReadOnlyDictionary<string, string> expected, Dictionary<string, string> actual) {
-        Assert.HasCount(expected.Count, actual, $"Culture '{culture}' committed content count differs from the embedded canonical content.");
+        actual.Should().HaveCount(expected.Count, $"Culture '{culture}' committed content count differs from the embedded canonical content.");
         foreach(var (key, value) in expected) {
-            Assert.IsTrue(actual.TryGetValue(key, out var committed), $"Culture '{culture}' committed content is missing key '{key}'.");
-            Assert.AreEqual(value, committed, $"Culture '{culture}' committed value for '{key}' drifted from the embedded canonical content.");
+            actual.TryGetValue(key, out var committed).Should().BeTrue($"Culture '{culture}' committed content is missing key '{key}'.");
+            committed.Should().Be(value, $"Culture '{culture}' committed value for '{key}' drifted from the embedded canonical content.");
         }
     }
 }

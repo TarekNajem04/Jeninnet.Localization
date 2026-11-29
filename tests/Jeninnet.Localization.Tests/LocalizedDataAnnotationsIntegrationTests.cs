@@ -5,6 +5,8 @@
 // Licensed under the MIT License.
 //
 
+using Jeninnet.Assertions;
+
 namespace Jeninnet.Localization.Tests;
 
 /// <summary>
@@ -109,8 +111,8 @@ public class LocalizedDataAnnotationsIntegrationTests {
             var result = attribute.GetValidationResult(value, context);
 
             result.Should().NotBeNull($"{attribute.GetType().Name} must fail when the key is missing");
-            Assert.IsNotNull(result);
-            result.ErrorMessage.Should().Be("[MISSING:Unknown.Key]",
+            result.Should().NotBeNull();
+            result!.ErrorMessage.Should().Be("[MISSING:Unknown.Key]",
                 $"{attribute.GetType().Name} must surface the missing-key marker");
         }
     });
@@ -302,8 +304,8 @@ public class LocalizedDataAnnotationsIntegrationTests {
                 var attribute = new LocalizedEmailAddressAttribute("Email.Error");
                 var context = new ValidationContext(new EmailModel(), provider, null);
                 var result = attribute.GetValidationResult("not-an-email", context);
-                Assert.IsNotNull(result);
-                message = result.ErrorMessage;
+                result.Should().NotBeNull();
+                message = result!.ErrorMessage;
             });
             return message;
         }
@@ -332,8 +334,8 @@ public class LocalizedDataAnnotationsIntegrationTests {
                 var attribute = new LocalizedRangeAttribute(1, 10, "Range.Error");
                 var context = new ValidationContext(new RangeModel(), provider, null);
                 var result = attribute.GetValidationResult(15, context);
-                Assert.IsNotNull(result);
-                message = result.ErrorMessage;
+                result.Should().NotBeNull();
+                message = result!.ErrorMessage;
             });
             return message;
         }
@@ -780,43 +782,6 @@ public class LocalizedDataAnnotationsIntegrationTests {
             entry = null;
             return false;
         }
-
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the add operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task AddAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the update operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task UpdateAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entry">The entry.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(LocalizedStringEntry entry, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        /// <summary>
-        /// Performs the delete operation.
-        /// </summary>
-        /// <param name="entries">The entries.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        public Task DeleteAsync(IEnumerable<LocalizedStringEntry> entries, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     /// <summary>

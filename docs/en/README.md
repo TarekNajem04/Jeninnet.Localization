@@ -65,10 +65,10 @@ The book has four parts and an appendix.
 
 - Target frameworks are **.NET 10 LTS** (supported through November 2028) and **.NET 11 STS**;
   runtime libraries target `net10.0` and `net11.0` except the build-time Roslyn tooling, which targets `netstandard2.0`.
-- **Release status:** [NuGet.org](https://www.nuget.org/packages/Jeninnet.Localization) and
-  [GitHub Releases](https://github.com/TarekNajem04/Jeninnet.Localization/releases) are the canonical
-  source for the latest published version and release notes. Installation examples use the current
-  preview line; the local-feed workflow remains available for source work.
+- **Release status:** The `1.0.0` stable line is the current release. [NuGet.org](https://www.nuget.org/packages/Jeninnet.Localization)
+  and [GitHub Releases](https://github.com/TarekNajem04/Jeninnet.Localization/releases) are the
+  canonical source for the published version and release notes. Pin the exact version; the
+  local-feed workflow remains available for source work.
 - Code uses the canonical names from the source: `IMessageLocalizer`, `IMessageProvider`,
   `ILocalizationStore`, and the per-package `Add*` extension methods.
 - Relative links connect chapters. Links to chapters that are still being written are part of the
@@ -86,6 +86,8 @@ The book has four parts and an appendix.
    registration, lookup, culture switching, and fallback.
 4. [The mental model](01-getting-started/04-mental-model.md) — provider selection, the exactly-one
    rule, the fallback algorithm, keys, resource sets, formatting, and cancellation.
+5. [Adoption boundaries](01-getting-started/05-adoption-boundaries.md) — what the runtime and store
+   provide, the supported host shapes, and the non-goals to check before adopting.
 
 ### Part II — Guides
 
@@ -142,7 +144,7 @@ The book has four parts and an appendix.
 8. [Migration from Microsoft.Extensions.Localization](03-reference/08-migration-from-ms-extensions.md) —
    mapping `IStringLocalizer`, `IStringLocalizerFactory`, and ResX-based code onto this model.
 9. [Release notes](03-reference/09-release-notes.md) — current publication status, the
-   `1.0.0-preview.1` scope, installation, supported frameworks, and the preview change policy.
+   `1.0.0` stable contract, installation, supported frameworks, and the change policy.
 10. [Known limitations](03-reference/10-known-limitations.md) — the deliberate boundaries of the
     pipeline, providers, store, tooling, AOT (Ahead-of-Time), hosts, and operations, with mitigations.
 11. [API reference guide](03-reference/11-api-reference.md) — how the generated API pages are

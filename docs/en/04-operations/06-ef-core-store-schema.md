@@ -107,9 +107,9 @@ the model, an index requires an indexable column shape (finite lengths or a comp
 consumer-owned schema management.
 
 The model also does not define a unique index on `(ResourceSet, Culture, Name)`. The governed
-administration path checks for an existing row in process, but raw resource-set CRUD (Create, Read, Update, Delete) and concurrent
-writers are not protected by a database constraint. If database-enforced uniqueness matters, the
-consumer must provide the same indexable column shape and the constraint. See
+administration path checks for an existing row in process, but concurrent writers are not protected
+by a database constraint. If database-enforced uniqueness matters, the consumer must provide the same
+indexable column shape and the constraint. See
 [Known limitations](../03-reference/10-known-limitations.md) and the concurrency notes in the
 [EF Core package README](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/src/providers/Jeninnet.Localization.Providers.Database.EntityFrameworkCore/README.md).
 

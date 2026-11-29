@@ -12,23 +12,22 @@ calls out the registration-time behavior that surprises people most often.
   `global.json`). The generator, analyzer, and code fix build against Roslyn `5.12.0`, so a project
   that references them must be built with a compiler of at least that version; an older SDK fails
   the build with `CS9057`.
-- A project that can use `Microsoft.Extensions.DependencyInjection`. Console applications, ASP.NET
-  Core applications, worker services, Blazor hosts, and desktop hosts all qualify.
+- A project that can use `Microsoft.Extensions.DependencyInjection`. Console applications add the
+  `Microsoft.Extensions.DependencyInjection` package explicitly; ASP.NET Core applications, worker
+  services, Blazor hosts, and desktop hosts usually provide the container.
 - For the file providers, a content directory that is present at startup and deployed with the
   application.
 
 ## Availability and version
 
-`1.0.0-preview.3` is the current preview line and the version pinned in the examples below. Its
-44 packages are versioned together at that exact version; check NuGet for the published state
-before copying. The preview line adds the discoverability metapackage, the INI and TOML
-catalog providers, the DeepL provider, the TMS connector contract with its Crowdin and Weblate
-implementations, the composite provider, and the message-provider caching decorators (44 packable
-projects). It is a preview, not a stable release, so pin the version explicitly:
+`1.0.0` is the current stable release and the version pinned in the examples below. Its 44 packages
+are versioned together at that exact version; NuGet and GitHub Releases are the canonical source for
+the published state. The stable contract removes the six raw resource-set write members and freezes
+the public API for backward-compatible patch releases. Pin the version explicitly:
 
 ```powershell
-dotnet add package Jeninnet.Localization.Core --version 1.0.0-preview.3
-dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0-preview.3
+dotnet add package Jeninnet.Localization.Core --version 1.0.0
+dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0
 ```
 
 For local development against the source tree, pack the solution and use the local feed:
@@ -43,8 +42,8 @@ dotnet add package Jeninnet.Localization.Providers.Json --source ..\artifacts
 ```
 
 Do not mix a locally packed package with the NuGet package of the same version in one restore. The
-version is fixed per preview release, so a stale local package is a real
-hazard; clear the NuGet cache or use a fresh package folder when you rebuild the feed.
+version is fixed per release, so a stale local package is a real hazard; clear the NuGet cache or
+use a fresh package folder when you rebuild the feed.
 
 ## Package selection
 
@@ -128,8 +127,8 @@ A minimal console project needs nothing beyond the SDK defaults:
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Jeninnet.Localization.Core" Version="1.0.0-preview.3" />
-    <PackageReference Include="Jeninnet.Localization.Providers.Memory" Version="1.0.0-preview.3" />
+    <PackageReference Include="Jeninnet.Localization.Core" Version="1.0.0" />
+    <PackageReference Include="Jeninnet.Localization.Providers.Memory" Version="1.0.0" />
   </ItemGroup>
 </Project>
 ```

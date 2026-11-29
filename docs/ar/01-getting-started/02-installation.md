@@ -16,24 +16,23 @@
   المثبت في <code dir="ltr">global.json</code>). فالمولّد والمحلل وإصلاح الكود مبنيةة على Roslyn
   <code dir="ltr">5.12.0</code>، لذا يجب بناء أي مشروع يشير إليها بمترجم لا يقل عن تلك النسخة؛ وSDK أقدم
   يُفشل البناء بالخطأ <code dir="ltr">CS9057</code>.
-- مشروع يستطيع استخدام <code dir="ltr">Microsoft.Extensions.DependencyInjection</code>. تطبيقات
-  الكونسول (console applications) وتطبيقات ASP.NET Core وخدمات worker ومضيفات Blazor ومضيفات
-  سطح المكتب كلها مؤهلة.
+- مشروع يستطيع استخدام <code dir="ltr">Microsoft.Extensions.DependencyInjection</code>. وتضيف
+  تطبيقات الكونسول حزمة <code dir="ltr">Microsoft.Extensions.DependencyInjection</code> صراحةً؛
+  أما تطبيقات ASP.NET Core وخدمات worker ومضيفات Blazor ومضيفات سطح المكتب فتقدّم الحاوية عادةً.
 - بالنسبة لمزوّدي الملفات (file providers)، مجلد محتوى موجود عند بدء التشغيل ويُنشر مع التطبيق.
 
 ## التوفر والإصدار
 
-<code dir="ltr">1.0.0-preview.3</code> هو خط المعاينة الحالي والإصدار المثبَّت في الأمثلة أدناه.
-وحزمه الأربع والأربعون مُصدَرة معاً بذلك الإصدار الدقيق؛ تحقّق من NuGet لحالة النشر
-قبل النسخ. ويضيف خط المعاينة حزمة الاكتشاف ومزوّدي INI وTOML ومزوّد DeepL وعقد موصّل TMS مع
-تنفيذي Crowdin وWeblate ومزوّد التركيب ومغلّفات التخزين المؤقت (44 مشروعاً قابلاً للتغليف). وهو
-إصدار معاينة، لا إصدار مستقر، لذا ثبّت الإصدار صراحةً:
+<code dir="ltr">1.0.0</code> هو الإصدار المستقر الحالي والإصدار المثبَّت في الأمثلة أدناه.
+وحزمه الأربع والأربعون مُصدَرة معاً بذلك الإصدار الدقيق؛ وNuGet وGitHub Releases هما المصدر
+المعتمد لحالة النشر. ويحذف العقد المستقر أعضاء الكتابة الخام الستة ويجمّد الواجهة العامة
+لإصدارات التصحيح المتوافقة. ثبّت الإصدار صراحةً:
 
 <div dir="ltr">
 
 ```powershell
-dotnet add package Jeninnet.Localization.Core --version 1.0.0-preview.3
-dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0-preview.3
+dotnet add package Jeninnet.Localization.Core --version 1.0.0
+dotnet add package Jeninnet.Localization.Providers.Json --version 1.0.0
 ```
 
 </div>
@@ -141,8 +140,8 @@ dotnet add package Jeninnet.Localization.Providers.Json --source ..\artifacts
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Jeninnet.Localization.Core" Version="1.0.0-preview.3" />
-    <PackageReference Include="Jeninnet.Localization.Providers.Memory" Version="1.0.0-preview.3" />
+    <PackageReference Include="Jeninnet.Localization.Core" Version="1.0.0" />
+    <PackageReference Include="Jeninnet.Localization.Providers.Memory" Version="1.0.0" />
   </ItemGroup>
 </Project>
 ```

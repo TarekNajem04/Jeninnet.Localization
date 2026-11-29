@@ -146,9 +146,9 @@ suppressing fallback. A successful fallback is expected behavior, not an error. 
 
 ## How do I let administrators edit strings at runtime?
 
-Use the EF Core resource-set store and the governed `IResourceAdminStore` path. Do not use raw
-`ILocalizationResourceSet` CRUD (Create, Read, Update, Delete) for administrative edits: it bypasses validation, conflict
-reporting, audit, and versioning. Remember that the store does not feed `IMessageLocalizer`; if
+Use the EF Core resource-set store and the governed `IResourceAdminStore` path.
+`ILocalizationResourceSet` is read-only; there is no other write path. Remember that the store does
+not feed `IMessageLocalizer`; if
 the runtime pipeline must see the edit, you need a synchronization strategy or a different
 architecture. See [Resource sets and the store](../02-guides/06-resource-sets-and-store.md).
 
@@ -170,11 +170,11 @@ AOT-compatible. Some reflection-based convenience surfaces are annotated
 
 ## What is the release status and versioning posture?
 
-`1.0.0-preview.1` is the first public preview and is published on NuGet for all 35 packages. It is a
-preview, not a stable release: pin the exact version. A local `dotnet pack` produces the same version
-in `artifacts/` for source-tree work. Package identity is project name equals assembly name equals
-package id. Do not mix a locally packed package with the NuGet package of the same version in one
-solution. See the
+`1.0.0` is the first stable release and is published on NuGet for all 44 packages. The public
+surface is frozen for backward-compatible patch releases, and preview packages are superseded: pin
+the exact stable version. A local `dotnet pack` produces the same version in `artifacts/` for
+source-tree work. Package identity is project name equals assembly name equals package id. Do not mix
+a locally packed package with the NuGet package of the same version in one solution. See the
 [release notes](../03-reference/09-release-notes.md) and the
 [repository README](https://github.com/TarekNajem04/Jeninnet.Localization/blob/main/README.md).
 
