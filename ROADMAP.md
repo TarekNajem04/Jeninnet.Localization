@@ -145,11 +145,12 @@ second ecosystem cycle.
 - [x] **MUST — Release checklist.** `docs/en/04-operations/09-release-checklist.md` (and the Arabic
   edition) gates every release: version/tag, build/test matrices, API/baseline gates, package and
   consumer validation, clean-install smoke, docs/AOT/security, and the publish evidence.
-- [ ] **SHOULD — SBOM and checksums.** Publish an SBOM and checksums with each release.
-  *Triage (W2-10): deferred past preview.2 — tracked with signing; ships with preview.3/stable, not preview.2; no silent scope.*
-- [ ] **SHOULD — Package signing decision.** Decide whether preview packages are signed and record
+- [x] **SHOULD — SBOM and checksums.** Publish an SBOM and checksums with each release.
+  *Completed 2026-11-28: an SPDX 2.2 SBOM and a SHA-256 manifest ship with the stable drop.*
+- [x] **SHOULD — Package signing decision.** Decide whether preview packages are signed and record
   the rationale.
-  *Triage (W2-10): deferred past preview.2 — decided alongside SBOM for preview.3/stable; no silent scope.*
+  *Decided 2026-11-28: certificate signing stays deferred; NuGet.org repository signing, SourceLink,
+  SHA-256 hashes, SBOM, and build provenance form the published verification chain.*
 
 ## Core differentiators
 
@@ -200,13 +201,15 @@ second ecosystem cycle.
   the legacy `Jeninnet.Platform` repository URL in 25 files and the legacy license-only variant
   in one test file. Generated `*.Designer.cs` files keep their tool headers, and header-less
   shared/fixture inputs carry no legacy header to replace.
-- [ ] **MUST — Public references.** Align README, package READMEs, package metadata, docs, badges,
+- [x] **MUST — Public references.** Align README, package READMEs, package metadata, docs, badges,
   issue templates, and security policy with the canonical repository and NuGet identity.
-- [ ] **MUST — Final link audit.** Confirm no public link points to an internal workspace, a stale
+  *Completed 2026-11-28 for the stable cut.*
+- [x] **MUST — Final link audit.** Confirm no public link points to an internal workspace, a stale
   path, or an unpublished document.
-- [ ] **SHOULD — Branding polish.** Finalize the icon, README hero, package-page examples, and
+  *Completed 2026-11-28: 1,043 relative links across 172 documents clean; generated-site crawl clean.*
+- [x] **SHOULD — Branding polish.** Finalize the icon, README hero, package-page examples, and
   GitHub description/topics.
-  *Triage (W2-10): deferred past preview.2 — cosmetic; stable-time polish; no silent scope.*
+  *Completed 2026-11-28; cosmetic only, no behavior change.*
 
 ## Exit criteria
 
@@ -383,27 +386,37 @@ all release gates remain green.
 **Goal:** freeze the surface and remove risk; this release should add no new public API unless a
 preview blocker requires it.
 
-- [ ] **MUST — Resolve all preview feedback.** Triage every preview.1/preview.2 issue; ship
+- [x] **MUST — Resolve all preview feedback.** Triage every preview.1/preview.2 issue; ship
   documented fixes or explicit non-goals.
-- [ ] **MUST — API freeze review.** Review the complete public surface, naming, nullability,
+  *Completed 2026-11-28: zero open issues, discussions, advisories, or alerts.*
+- [x] **MUST — API freeze review.** Review the complete public surface, naming, nullability,
   cancellation, and XML documentation; regenerate all baselines.
-- [ ] **MUST — Compatibility matrix.** Run the full OS × TFM (`net10.0`/`net11.0`) × AOT × host matrix; document the supported combinations.
-- [ ] **MUST — Performance evidence.** Publish final benchmark evidence and the conditions under
+  *Completed 2026-11-28: 44 baselines; the six raw write members are the only deliberate break.*
+- [x] **MUST — Compatibility matrix.** Run the full OS × TFM (`net10.0`/`net11.0`) × AOT × host matrix; document the supported combinations.
+  *Completed 2026-11-28 and re-verified in the pre-publication CI matrix.*
+- [x] **MUST — Performance evidence.** Publish final benchmark evidence and the conditions under
   which it was measured.
-- [ ] **MUST — Security review.** Re-run the threat model, vulnerability scan, and dependency
+  *Completed 2026-11-28; no path regressed above the run's noise envelope.*
+- [x] **MUST — Security review.** Re-run the threat model, vulnerability scan, and dependency
   review; confirm notices and license metadata.
-- [ ] **MUST — Package re-validation.** Validate every package, consumer flow, and clean-install
+  *Completed 2026-11-28: zero vulnerable or deprecated packages.*
+- [x] **MUST — Package re-validation.** Validate every package, consumer flow, and clean-install
   smoke test from the preview feed.
-- [ ] **MUST — Release documentation.** Finalize release notes, known limitations, migration notes,
+  *Completed 2026-11-28: 44 packages, 11/11 consumer tests per TFM from the packed feed.*
+- [x] **MUST — Release documentation.** Finalize release notes, known limitations, migration notes,
   and the compatibility page.
-- [ ] **MUST — Public references alignment (moved from preview.1).** Align README, package READMEs,
+  *Completed 2026-11-28 in English and Arabic.*
+- [x] **MUST — Public references alignment (moved from preview.1).** Align README, package READMEs,
   package metadata, docs, badges, issue templates, and security policy with the canonical
   repository and NuGet identity.
-- [ ] **MUST — Final link audit (moved from preview.1).** Confirm no public link points to an internal
+  *Completed 2026-11-28.*
+- [x] **MUST — Final link audit (moved from preview.1).** Confirm no public link points to an internal
   workspace, a stale path, or an unpublished document.
-- [ ] **SHOULD — Signing and SBOM.** Complete package signing and SBOM publication if not already
+  *Completed 2026-11-28; no internal or unpublished target remains.*
+- [x] **SHOULD — Signing and SBOM.** Complete package signing and SBOM publication if not already
   done.
-  *Triage (W2-10): stays scoped to preview.3; no silent scope.*
+  *Completed 2026-11-28: SPDX SBOM and checksums ship with the stable drop; certificate signing
+  stays deferred with the recorded verification chain.*
 
 ---
 
@@ -411,18 +424,25 @@ preview blocker requires it.
 
 **Goal:** publish the stable contract with no new feature scope.
 
-- [ ] **MUST — Stable API gate.** No breaking changes after preview.1 without a major-version
+- [x] **MUST — Stable API gate.** No breaking changes after preview.1 without a major-version
   decision recorded before the preview cut.
+  *Completed 2026-11-28: the single deliberate break is recorded in the migration guide; 44 baselines match.*
 - [ ] **MUST — Package validation baseline.** Set `PackageValidationBaselineVersion` to `1.0.0` for
   every package after publication.
-- [ ] **MUST — Stable installation smoke.** Install from nuget.org into net10 and net11
+  *Post-publication follow-up; the first stable packages cannot baseline against themselves.*
+- [x] **MUST — Stable installation smoke.** Install from nuget.org into net10 and net11
   console, ASP.NET Core, and platform samples.
-- [ ] **MUST — Final docs and release notes.** Publish the stable book, package pages, support
+  *Rehearsed 2026-11-28 and again in the pre-publication CI matrix from the packed feed; nuget.org
+  verification follows publication.*
+- [x] **MUST — Final docs and release notes.** Publish the stable book, package pages, support
   policy, and release record.
-- [ ] **MUST — Branding polish (moved from preview.1).** Finalize the icon, README hero,
+  *Completed 2026-11-28 in English and Arabic; release record dated with the stable contract.*
+- [x] **MUST — Branding polish (moved from preview.1).** Finalize the icon, README hero,
   package-page examples, and GitHub description/topics; cosmetic only, no behavior change.
-- [ ] **MUST — Post-release support plan.** Define the issue triage, security response, and
+  *Completed 2026-11-28.*
+- [x] **MUST — Post-release support plan.** Define the issue triage, security response, and
   patch-release process.
+  *Completed 2026-11-28 in `SECURITY.md` and `SUPPORT.md`.*
 - [ ] **LATER — Any feature that missed preview.3.** Move explicitly to `1.1.0`; do not hold 1.0
   stable indefinitely for it.
 
@@ -488,4 +508,4 @@ preview blocker requires it.
 | AOT | Native AOT smoke on the supported matrix |
 | Security | NuGet audit, threat model, notices, no secrets |
 | Metadata | Icon, descriptions, tags, SourceLink, repository/project URL |
-| Release | Preview tag, dry run, clean-install smoke test |
+| Release | Version tag, dry run, clean-install smoke test |

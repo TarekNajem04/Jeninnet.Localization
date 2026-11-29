@@ -39,6 +39,11 @@ history remains below for traceability.
   analyzer, generator, MAUI, and WinUI nuspecs also embed the repository commit.
 - Installation docs: the console quick start adds `Microsoft.Extensions.DependencyInjection`
   explicitly; the library packages depend on the DI abstractions only.
+- Pre-publication dependency refresh: `Microsoft.WindowsAppSDK` moved from `1.8.260529003` to
+  `1.8.260921001` within the same 1.8 servicing line, matched by the Windows App Runtime 1.8.12
+  bootstrap on CI. Every other pin is already the latest release in its own major/minor lane;
+  major upgrades (MAUI 11, WebView 11, SqlClient 8, Npgsql 11, Windows App SDK 2.x) remain
+  deferred with recorded exit criteria.
 
 ### Documentation
 

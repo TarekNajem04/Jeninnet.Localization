@@ -56,6 +56,9 @@ validation, conflict reporting, audit, and history. The stable surface contains 
 - Documentation: 1,043 relative links across 172 documents, Arabic-text and README-claims gates green,
   and DocFX builds with zero warnings. A runnable admin authorization sample proves the fail-closed
   401/403 boundary.
+- Pre-publication servicing refresh: `Microsoft.WindowsAppSDK` moved from `1.8.260529003` to
+  `1.8.260921001` in the same 1.8 line; the full CI matrix and the stable rehearsal were re-run on
+  the final tree.
 
 ### Upgrading from 1.0.0-preview.3
 
