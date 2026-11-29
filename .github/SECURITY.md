@@ -9,14 +9,14 @@ Include a clear description, affected versions or commits, reproduction steps, i
 ## Supported versions
 
 Security fixes target the latest published stable minor. The `1.0.0` line is the current stable line;
-older stable minors follow the compatibility policy. The preview line is supported only until
-`1.0.0` publishes.
+older stable minors follow the compatibility policy. Preview packages are superseded by `1.0.0` and
+no longer receive fixes.
 
 | Version | Supported |
 |---|---|
 | `1.0.0` stable and later | Yes — latest stable minor |
-| Latest published preview (`1.0.0-preview.x`) | Until `1.0.0` publishes; then upgrade to stable |
-| Superseded previews | No — upgrade to the latest preview or stable |
+| `1.0.0-preview.x` | No — upgrade to `1.0.0` |
+| Superseded previews | No — upgrade to the latest stable minor |
 | Older stable minors | No — upgrade to the latest stable minor |
 
 ## Response targets

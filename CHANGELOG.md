@@ -43,7 +43,12 @@ history remains below for traceability.
   `1.8.260921001` within the same 1.8 servicing line, matched by the Windows App Runtime 1.8.12
   bootstrap on CI. Every other pin is already the latest release in its own major/minor lane;
   major upgrades (MAUI 11, WebView 11, SqlClient 8, Npgsql 11, Windows App SDK 2.x) remain
-  deferred with recorded exit criteria.
+  deferred with recorded exit criteria. Every GitHub Actions reference is also at its latest
+  published version.
+- Publication-tree gate: the publish workflow bootstraps the pinned workload set and generates the
+  SPDX SBOM from the clean packed-package directory instead of the repository root. The support
+  policy now records preview packages as superseded by `1.0.0`. No package payload or public API
+  changed.
 
 ### Documentation
 

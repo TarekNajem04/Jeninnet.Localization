@@ -58,7 +58,8 @@ validation, conflict reporting, audit, and history. The stable surface contains 
   401/403 boundary.
 - Pre-publication servicing refresh: `Microsoft.WindowsAppSDK` moved from `1.8.260529003` to
   `1.8.260921001` in the same 1.8 line; the full CI matrix and the stable rehearsal were re-run on
-  the final tree.
+  the final tree. The publication tree bootstraps the pinned workload set, generates the SPDX SBOM
+  from the clean packed-package directory, and records preview packages as superseded by `1.0.0`.
 
 ### Upgrading from 1.0.0-preview.3
 
