@@ -66,6 +66,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      # global.json pins a workload set; bootstrap it before any MSBuild invocation so the
+      # workload SDK resolver succeeds on a fresh runner.
+      - name: Install pinned workload set
+        run: dotnet workload restore
+
       - name: Check documentation links
         shell: pwsh
         run: pwsh scripts/docs/check-doc-links.ps1
