@@ -13,6 +13,9 @@
             Short-run job keeps local iterations fast.
             </summary>
         </member>
+        <member name="P:Jeninnet.Localization.Benchmarks.CacheDecoratorBenchmarks.CancellationToken">
+            <summary>Gets or sets the cancellation token injected by BenchmarkDotNet.</summary>
+        </member>
         <member name="M:Jeninnet.Localization.Benchmarks.CacheDecoratorBenchmarks.Setup">
             <summary>
             Builds the inner provider and both warmed decorators once per process.
@@ -65,6 +68,9 @@
             process and warmed before measurement, so the benchmarks time dictionary lookups,
             never the filesystem. Short-run job keeps local iterations fast.
             </summary>
+        </member>
+        <member name="P:Jeninnet.Localization.Benchmarks.FileProviderBenchmarks.CancellationToken">
+            <summary>Gets or sets the cancellation token injected by BenchmarkDotNet.</summary>
         </member>
         <member name="M:Jeninnet.Localization.Benchmarks.FileProviderBenchmarks.Setup">
             <summary>
@@ -125,6 +131,9 @@
             over an in-memory provider. Short-run job keeps local iterations fast.
             </summary>
         </member>
+        <member name="P:Jeninnet.Localization.Benchmarks.LocalizerLookupBenchmarks.CancellationToken">
+            <summary>Gets or sets the cancellation token injected by BenchmarkDotNet.</summary>
+        </member>
         <member name="M:Jeninnet.Localization.Benchmarks.LocalizerLookupBenchmarks.Setup">
             <summary>
             Builds a 100-key localizer once per process.
@@ -147,6 +156,9 @@
             disabled so every invocation exercises the batch path. Short-run job keeps local
             iterations fast.
             </summary>
+        </member>
+        <member name="P:Jeninnet.Localization.Benchmarks.TranslationBatchBenchmarks.CancellationToken">
+            <summary>Gets or sets the cancellation token injected by BenchmarkDotNet.</summary>
         </member>
         <member name="M:Jeninnet.Localization.Benchmarks.TranslationBatchBenchmarks.Setup">
             <summary>

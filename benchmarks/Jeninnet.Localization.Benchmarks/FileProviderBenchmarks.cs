@@ -22,6 +22,10 @@ namespace Jeninnet.Localization.Benchmarks;
 public class FileProviderBenchmarks : IDisposable {
     private const int KEY_COUNT = 100;
 
+    /// <summary>Gets or sets the cancellation token injected by BenchmarkDotNet.</summary>
+    [BenchmarkCancellation]
+    public CancellationToken CancellationToken { get; set; }
+
     private string _scratchRoot = null!;
     private IniMessageProvider _ini = null!;
     private TomlMessageProvider _toml = null!;
@@ -52,8 +56,8 @@ public class FileProviderBenchmarks : IDisposable {
         _toml = new TomlMessageProvider(tomlPath);
         _culture = CultureInfo.GetCultureInfo("en");
 
-        _ini.GetMessageTemplateAsync("Key.050", _culture).AsTask().GetAwaiter().GetResult();
-        _toml.GetMessageTemplateAsync("Key050", _culture).AsTask().GetAwaiter().GetResult();
+        _ini.GetMessageTemplateAsync("Key.050", _culture, CancellationToken).AsTask().GetAwaiter().GetResult();
+        _toml.GetMessageTemplateAsync("Key050", _culture, CancellationToken).AsTask().GetAwaiter().GetResult();
     }
 
     /// <summary>
@@ -88,20 +92,20 @@ public class FileProviderBenchmarks : IDisposable {
     /// <summary>INI exact hit, steady state.</summary>
     [Benchmark]
     public async ValueTask<string?> IniHitAsync() =>
-        await _ini.GetMessageTemplateAsync("Key.050", _culture);
+        await _ini.GetMessageTemplateAsync("Key.050", _culture, CancellationToken);
 
     /// <summary>INI miss, steady state.</summary>
     [Benchmark]
     public async ValueTask<string?> IniMissAsync() =>
-        await _ini.GetMessageTemplateAsync("Key.Nope", _culture);
+        await _ini.GetMessageTemplateAsync("Key.Nope", _culture, CancellationToken);
 
     /// <summary>TOML exact hit, steady state.</summary>
     [Benchmark]
     public async ValueTask<string?> TomlHitAsync() =>
-        await _toml.GetMessageTemplateAsync("Key050", _culture);
+        await _toml.GetMessageTemplateAsync("Key050", _culture, CancellationToken);
 
     /// <summary>TOML miss, steady state.</summary>
     [Benchmark]
     public async ValueTask<string?> TomlMissAsync() =>
-        await _toml.GetMessageTemplateAsync("KeyNope", _culture);
+        await _toml.GetMessageTemplateAsync("KeyNope", _culture, CancellationToken);
 }

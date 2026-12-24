@@ -8,4 +8,4 @@ using System.Reflection;
 using BenchmarkDotNet.Running;
 
 var switcher = new BenchmarkSwitcher(Assembly.GetExecutingAssembly());
-switcher.Run(args);
+await switcher.RunAsync(args);

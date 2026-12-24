@@ -12,6 +12,7 @@ namespace Jeninnet.Localization.HostIntegrations.Tests;
 /// by the cross-platform library test project.
 /// </summary>
 [TestClass]
+[OSCondition(OperatingSystems.Windows)]
 public class HostPublicApiSurfaceTests {
     private static readonly string[] _assemblies = [
         "Jeninnet.Localization.Integrations.Maui",

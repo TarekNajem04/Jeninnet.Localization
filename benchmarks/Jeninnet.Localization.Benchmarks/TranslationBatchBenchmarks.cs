@@ -25,6 +25,10 @@ namespace Jeninnet.Localization.Benchmarks;
 [ShortRunJob]
 [MemoryDiagnoser]
 public class TranslationBatchBenchmarks : IDisposable {
+    /// <summary>Gets or sets the cancellation token injected by BenchmarkDotNet.</summary>
+    [BenchmarkCancellation]
+    public CancellationToken CancellationToken { get; set; }
+
     private HttpClient _client = null!;
     private DeepLTranslationProvider _provider = null!;
     private string[] _oneKey = null!;
@@ -83,17 +87,17 @@ public class TranslationBatchBenchmarks : IDisposable {
     /// <summary>Single-key batch through the provider batch API.</summary>
     [Benchmark]
     public async ValueTask<IReadOnlyDictionary<string, string?>> Batch1Async() =>
-        await _provider.GetMessageTemplatesAsync(_oneKey, _culture);
+        await _provider.GetMessageTemplatesAsync(_oneKey, _culture, CancellationToken);
 
     /// <summary>Ten-key batch (one chunk).</summary>
     [Benchmark]
     public async ValueTask<IReadOnlyDictionary<string, string?>> Batch10Async() =>
-        await _provider.GetMessageTemplatesAsync(_tenKeys, _culture);
+        await _provider.GetMessageTemplatesAsync(_tenKeys, _culture, CancellationToken);
 
     /// <summary>Fifty-key batch (one full 50-text chunk).</summary>
     [Benchmark]
     public async ValueTask<IReadOnlyDictionary<string, string?>> Batch50Async() =>
-        await _provider.GetMessageTemplatesAsync(_fiftyKeys, _culture);
+        await _provider.GetMessageTemplatesAsync(_fiftyKeys, _culture, CancellationToken);
 
     /// <summary>
     /// Fake DeepL transport: parses the request <c>text</c> array and answers with

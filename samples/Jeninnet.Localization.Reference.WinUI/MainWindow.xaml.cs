@@ -51,9 +51,7 @@ public sealed partial class MainWindow : Window {
         await RefreshAsync();
     }
 
-    private void OnCultureServiceChanged(object? sender, HostCultureChangedEventArgs e) {
-        RootGrid.FlowDirection = _culture.ToFlowDirection();
-    }
+    private void OnCultureServiceChanged(object? sender, HostCultureChangedEventArgs e) => RootGrid.FlowDirection = _culture.ToFlowDirection();
 
     private async Task RefreshAsync() {
         CultureInfo.CurrentCulture = _culture.CultureInfo;

@@ -20,6 +20,10 @@ namespace Jeninnet.Localization.Benchmarks;
 [ShortRunJob]
 [MemoryDiagnoser]
 public class LocalizerLookupBenchmarks {
+    /// <summary>Gets or sets the cancellation token injected by BenchmarkDotNet.</summary>
+    [BenchmarkCancellation]
+    public CancellationToken CancellationToken { get; set; }
+
     private DefaultMessageLocalizer _localizer = null!;
     private IReadOnlyDictionary<string, object?> _parameters = null!;
     private CultureInfo _culture = null!;
@@ -49,15 +53,15 @@ public class LocalizerLookupBenchmarks {
     /// <summary>Exact-culture template hit with parameters.</summary>
     [Benchmark]
     public async ValueTask<string?> HitAsync() =>
-        await _localizer.LocalizeAsync("Key.050", _parameters, _culture);
+        await _localizer.LocalizeAsync("Key.050", _parameters, _culture, CancellationToken);
 
     /// <summary>Missing key (sink path).</summary>
     [Benchmark]
     public async ValueTask<string?> MissAsync() =>
-        await _localizer.LocalizeAsync("Key.Nope", _parameters, _culture);
+        await _localizer.LocalizeAsync("Key.Nope", _parameters, _culture, CancellationToken);
 
     /// <summary>Plural-pair selection plus formatting.</summary>
     [Benchmark]
     public async ValueTask<string?> PluralAsync() =>
-        await _localizer.LocalizePluralAsync("Cart.Item.One", "Cart.Item.Other", 5, _parameters, _culture);
+        await _localizer.LocalizePluralAsync("Cart.Item.One", "Cart.Item.Other", 5, _parameters, _culture, CancellationToken);
 }
