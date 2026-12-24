@@ -45,7 +45,7 @@ public partial class MainPage : ContentPage {
         await RefreshAsync();
     }
 
-    private async void OnCultureChanged(object? sender, EventArgs e) {
+    private async void OnCultureChangedAsync(object? sender, EventArgs e) {
         if(_initializing || CultureSelector.SelectedItem is not string cultureName) {
             return;
         }
@@ -54,9 +54,7 @@ public partial class MainPage : ContentPage {
         await RefreshAsync();
     }
 
-    private void OnCultureServiceChanged(object? sender, HostCultureChangedEventArgs e) {
-        FlowDirection = _culture.ToFlowDirection();
-    }
+    private void OnCultureServiceChanged(object? sender, HostCultureChangedEventArgs e) => FlowDirection = _culture.ToFlowDirection();
 
     private async Task RefreshAsync() {
         CultureInfo.CurrentCulture = _culture.CultureInfo;

@@ -11,7 +11,11 @@ namespace Jeninnet.Localization.HostIntegrations.Tests;
 /// Composition tests for the platform host integrations.
 /// </summary>
 [TestClass]
+[OSCondition(OperatingSystems.Windows)]
 public class HostIntegrationTests {
+    /// <summary>Gets or sets the MSTest context for the running test.</summary>
+    public TestContext TestContext { get; set; } = null!;
+
     /// <summary>
     /// Verifies that MAUI registration resolves the host culture service and maps Arabic to RTL.
     /// </summary>
@@ -25,7 +29,7 @@ public class HostIntegrationTests {
             .BuildServiceProvider();
 
         var culture = provider.GetRequiredService<MauiHostCultureService>();
-        await culture.SetCultureAsync("ar");
+        await culture.SetCultureAsync("ar", TestContext.CancellationToken);
 
         culture.IsRightToLeft.Should().BeTrue();
         culture.ToFlowDirection().Should().Be(Microsoft.Maui.FlowDirection.RightToLeft);
@@ -45,7 +49,7 @@ public class HostIntegrationTests {
             .BuildServiceProvider();
 
         var culture = provider.GetRequiredService<WinUiHostCultureService>();
-        await culture.SetCultureAsync("ar");
+        await culture.SetCultureAsync("ar", TestContext.CancellationToken);
 
         culture.IsRightToLeft.Should().BeTrue();
         culture.ToFlowDirection().Should().Be(Microsoft.UI.Xaml.FlowDirection.RightToLeft);

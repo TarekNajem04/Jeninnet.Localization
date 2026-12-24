@@ -75,7 +75,7 @@ jobs:
         run: dotnet restore Jeninnet.Localization.slnx
 
       - name: Verify formatting
-        run: dotnet format Jeninnet.Localization.slnx --verify-no-changes --no-restore
+        run: dotnet format Jeninnet.Localization.slnx --verify-no-changes --severity info --no-restore
 
       # IDE diagnostics at info severity (naming rules, IDE0057, ...) are invisible to the
       # default format check, which only fails on warnings. These two gates keep the
@@ -85,6 +85,10 @@ jobs:
 
       - name: Verify analyzer diagnostics (info)
         run: dotnet format analyzers Jeninnet.Localization.slnx --verify-no-changes --no-restore --severity info
+
+      - name: Analyzer messages gate (SARIF)
+        shell: pwsh
+        run: pwsh ./scripts/format/verify-analyzers.ps1 -Solution Jeninnet.Localization.slnx
 
   build-and-test:
 
@@ -209,7 +213,12 @@ jobs:
 
       - name: Verify Windows host formatting
         if: matrix.os == 'windows-latest'
-        run: dotnet format Jeninnet.Localization.Windows.slnx --verify-no-changes --no-restore
+        run: dotnet format Jeninnet.Localization.Windows.slnx --verify-no-changes --severity info --no-restore
+
+      - name: Analyzer messages gate (Windows host solution)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: pwsh ./scripts/format/verify-analyzers.ps1 -Solution Jeninnet.Localization.Windows.slnx
 
       - name: Native AOT smoke (publish + run, both runtimes)
         # The smoke consumer publishes NativeAOT and exercises

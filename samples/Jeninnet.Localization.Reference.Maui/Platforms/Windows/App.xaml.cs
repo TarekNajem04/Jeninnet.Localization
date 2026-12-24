@@ -13,9 +13,7 @@ public partial class App : MauiWinUIApplication {
     /// Initializes the singleton application object.  This is the first line of authored code
     /// executed, and as such is the logical equivalent of main() or WinMain().
     /// </summary>
-    public App() {
-        this.InitializeComponent();
-    }
+    public App() => InitializeComponent();
 
     /// <summary>
     /// Creates the MAUI application.
