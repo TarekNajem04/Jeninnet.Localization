@@ -30,6 +30,10 @@ public class CacheDecoratorBenchmarks {
     private const int KEY_COUNT = 100;
     private const string WARM_KEY = "Key.050";
 
+    /// <summary>Gets or sets the cancellation token injected by BenchmarkDotNet.</summary>
+    [BenchmarkCancellation]
+    public CancellationToken CancellationToken { get; set; }
+
     private MemoryMessageProvider _inner = null!;
     private CachedMessageProvider _memoryCached = null!;
     private DistributedCachedMessageProvider _distributedCached = null!;
@@ -51,25 +55,25 @@ public class CacheDecoratorBenchmarks {
         _distributedCached = new DistributedCachedMessageProvider(_inner, new InMemoryDistributedCache(), options);
         _culture = CultureInfo.GetCultureInfo("en");
 
-        _inner.GetMessageTemplateAsync(WARM_KEY, _culture).AsTask().GetAwaiter().GetResult();
-        _memoryCached.GetMessageTemplateAsync(WARM_KEY, _culture).AsTask().GetAwaiter().GetResult();
-        _distributedCached.GetMessageTemplateAsync(WARM_KEY, _culture).AsTask().GetAwaiter().GetResult();
+        _inner.GetMessageTemplateAsync(WARM_KEY, _culture, CancellationToken).AsTask().GetAwaiter().GetResult();
+        _memoryCached.GetMessageTemplateAsync(WARM_KEY, _culture, CancellationToken).AsTask().GetAwaiter().GetResult();
+        _distributedCached.GetMessageTemplateAsync(WARM_KEY, _culture, CancellationToken).AsTask().GetAwaiter().GetResult();
     }
 
     /// <summary>Direct inner-provider hit.</summary>
     [Benchmark(Baseline = true)]
     public async ValueTask<string?> DirectHitAsync() =>
-        await _inner.GetMessageTemplateAsync(WARM_KEY, _culture);
+        await _inner.GetMessageTemplateAsync(WARM_KEY, _culture, CancellationToken);
 
     /// <summary>In-memory decorator hit.</summary>
     [Benchmark]
     public async ValueTask<string?> MemoryCachedHitAsync() =>
-        await _memoryCached.GetMessageTemplateAsync(WARM_KEY, _culture);
+        await _memoryCached.GetMessageTemplateAsync(WARM_KEY, _culture, CancellationToken);
 
     /// <summary>Distributed decorator hit over the in-memory stub.</summary>
     [Benchmark]
     public async ValueTask<string?> DistributedCachedHitAsync() =>
-        await _distributedCached.GetMessageTemplateAsync(WARM_KEY, _culture);
+        await _distributedCached.GetMessageTemplateAsync(WARM_KEY, _culture, CancellationToken);
 
     /// <summary>
     /// Minimal in-memory <see cref="IDistributedCache"/> stub: no expiry enforcement
